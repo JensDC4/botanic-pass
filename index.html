@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Botanic Pass</title>
+<meta name="theme-color" content="#13241c">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Botanic">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quiet luxury of a spa sanctuary; few words, lots of air
+   IDEA: the brass-and-linen membership card you would get at a private club, but on your phone
+   PICTURE: the pass itself, a deep green card with drawn leaves and a large white QR panel
+   COLOUR and TYPE: forest green ground, sage support, soft brass accent; Marcellus wordmark + Inter
+   LAYOUT: one centred phone column; pass first, then add-to-home-screen help, then test controls */
+:root{color-scheme:light dark;--bg:light-dark(#e9efe9,#0b1511);--card:#13241c;--card2:#1d3a2c;--sage:#9fbfa8;--brass:#c8ad7f;--ink:light-dark(#13241c,#e6efe8);--soft:light-dark(#4d6356,#9fb4a6);--panel:light-dark(#ffffff,#13201a);--line:light-dark(#cfdcd2,#24382d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:440px;margin:0 auto;padding:20px 16px 40px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.pass{position:relative;background:linear-gradient(160deg,var(--card2),var(--card) 55%);color:#eef3ee;border-radius:28px;padding:26px 22px 22px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(10,25,18,.55);animation:rise .6s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.leaves{position:absolute;right:-40px;top:-30px;width:230px;height:230px;opacity:.9;pointer-events:none}
+.brand{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.word{font-family:Marcellus,Georgia,serif;font-size:30px;line-height:1.05;letter-spacing:.06em}
+.sub{font-size:13px;color:var(--sage);margin-top:4px}
+.chip{flex:none;font-size:13px;font-weight:600;color:var(--card);background:var(--brass);border-radius:999px;padding:5px 12px}
+.hello{position:relative;margin:26px 0 16px;font-family:Marcellus,Georgia,serif;font-size:24px;line-height:1.2;text-wrap:balance}
+.qrbox{position:relative;background:#fff;border-radius:20px;padding:18px;display:grid;place-items:center;gap:10px}
+#qr{width:min(100%,260px);aspect-ratio:1}
+#qr svg{width:100%;height:100%;display:block}
+.code{font-size:13px;color:#4d6356;letter-spacing:.04em}
+.how{position:relative;display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px;color:#d6e2d8}
+.how svg{flex:none}
+.since{position:relative;margin-top:14px;padding-top:14px;border-top:1px solid rgba(200,173,127,.28);display:flex;justify-content:space-between;font-size:13px;color:var(--sage)}
+.since b{color:#eef3ee;font-weight:500}
+</style>
+<article class="pass" aria-label="Persoonlijke ledenpas">
+  <svg class="leaves" viewBox="0 0 230 230" aria-hidden="true">
+    <defs><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f6b52"/><stop offset="1" stop-color="#1d3a2c"/></linearGradient></defs>
+    <g fill="url(#lf)" stroke="#5d8a6e" stroke-width="1">
+      <path d="M150 20 C210 30 228 95 200 140 C160 120 135 70 150 20Z"/>
+      <path d="M95 40 C150 50 170 110 150 160 C110 140 85 90 95 40Z" opacity=".75"/>
+      <path d="M200 120 C230 160 215 210 170 222 C160 185 170 145 200 120Z" opacity=".6"/>
+    </g>
+    <g fill="none" stroke="#c8ad7f" stroke-width="1" opacity=".7">
+      <path d="M152 24 C172 70 188 105 200 138"/><path d="M97 44 C118 90 135 125 150 158"/><path d="M198 124 C190 160 180 195 171 220"/>
+    </g>
+  </svg>
+  <div class="brand">
+    <div><div class="word">BOTANIC</div><div class="sub">Sanctuary Antwerp</div></div>
+    <span class="chip" id="type">Health Club</span>
+  </div>
+  <h1 class="hello" id="hello">Welkom</h1>
+  <div class="qrbox">
+    <div id="qr" role="img" aria-label="QR-code voor check-in"></div>
+    <div class="code" id="code">—</div>
+  </div>
+  <div class="how">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
+    Houd je scherm voor de scanner aan de ingang.
+  </div>
+  <div class="since"><span>Lid</span><b id="kind">Botanic Health Club</b></div>
+</article>
+
+<style>
+@media (display-mode: standalone){.add{display:none}}
+.add{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.add h2{margin:0 0 4px;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:21px}
+.add p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:6px;background:light-dark(#eef3ef,#0f1c16);border-radius:12px;padding:4px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--soft);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.steps{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--brass);font-style:normal;font-size:13px;font-weight:600;display:grid;place-items:center}
+</style>
+<section class="add" aria-labelledby="addh">
+  <h2 id="addh">Zet je pas op je beginscherm</h2>
+  <p>Dan staat je QR-code met één tik klaar, net als een app.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-ios" aria-selected="true">iPhone</button>
+    <button role="tab" id="t-and" aria-selected="false">Android</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<style>
+.test{margin-top:18px;border:1px dashed var(--line);border-radius:20px;padding:18px}
+.test h2{margin:0 0 2px;font-size:16px;font-weight:600}
+.test .note{margin:0 0 14px;font-size:13px;color:var(--soft)}
+.grid{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);color:var(--ink)}
+.row{display:flex;gap:8px}.row input{flex:1}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);color:var(--ink);font-weight:500;white-space:nowrap}
+</style>
+<section class="test" id="test" hidden aria-labelledby="testh">
+  <h2 id="testh">Testgegevens</h2>
+  <p class="note">Testmodus: naam, lidtype en code zijn voorbeelden. Leden krijgen een persoonlijke link en zien dit deel niet.</p>
+  <div class="grid">
+    <label>Voornaam<input id="in-name" autocomplete="off" value="Jens"></label>
+    <label>Lidtype<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
+    <label>QR-code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">Nieuwe code</button></div></label>
+  </div>
+</section>
+
+</div>
+<script src="qrcode.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+    set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  };
+  const STEPS = {
+    ios:['Open deze pagina in Safari.','Tik onderaan op het deel-icoon (vierkant met pijl omhoog).','Kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.'],
+    and:['Open deze pagina in Chrome.','Tik rechtsboven op de drie puntjes.','Kies <b>Toevoegen aan startscherm</b> en bevestig.']
+  };
+  const showSteps = k => {
+    $('steps').innerHTML = STEPS[k].map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join('');
+    $('t-ios').setAttribute('aria-selected', k==='ios');
+    $('t-and').setAttribute('aria-selected', k==='and');
+  };
+  $('t-ios').addEventListener('click',()=>showSteps('ios'));
+  $('t-and').addEventListener('click',()=>showSteps('and'));
+  showSteps(/android/i.test(navigator.userAgent)?'and':'ios');
+
+  const newCode = () => {
+    const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='';
+    const r=new Uint32Array(6); crypto.getRandomValues(r);
+    for(const n of r) s+=a[n%a.length];
+    return 'BHC-'+s;
+  };
+  const clean = v => String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24);
+
+  const greet = () => {
+    const h=new Date().getHours();
+    return h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+  };
+
+  // Link-formaat: #CODE  of  #CODE~Voornaam~spa
+  const parse = h => {
+    const p = decodeURIComponent(h.replace(/^#/,'')).split('~');
+    return {code: clean(p[0]), name: (p[1]||'').slice(0,30), type: p[2]==='spa'?'spa':(p[2]?'bhc':'')};
+  };
+  const drawQR = code => {
+    try {
+      const q = qrcode(0,'M'); q.addData(code); q.make();
+      $('qr').innerHTML = q.createSvgTag({cellSize:8, margin:0, scalable:true});
+      const svg = $('qr').querySelector('svg');
+      if (svg) { svg.querySelectorAll('path').forEach(p=>p.setAttribute('fill','#13241c')); }
+    } catch(e) { $('qr').textContent = 'QR kon niet laden'; }
+  };
+  const render = () => {
+    const name = $('in-name').value.trim();
+    const type = $('in-type').value;
+    const code = clean($('in-code').value) || newCode();
+    $('hello').textContent = name ? `${greet()}, ${name}` : greet();
+    $('type').textContent = type==='spa' ? 'Spa' : 'Health Club';
+    $('kind').textContent = type==='spa' ? 'Botanic Spa' : 'Botanic Health Club';
+    $('code').textContent = code;
+    drawQR(code);
+    store.set('bp-name',name); store.set('bp-type',type); store.set('bp-code',code);
+    const want = '#'+[code,name,type].join('~');
+    if (location.hash!==want) history.replaceState(null,'',want);
+  };
+
+  const h = parse(location.hash);
+  const demo = !h.code && !store.get('bp-code');
+  $('test').hidden = !(demo || /[?&]test/.test(location.search));
+  $('in-name').value = h.code ? h.name : (store.get('bp-name') ?? 'Jens');
+  $('in-type').value = h.type || store.get('bp-type') || 'bhc';
+  $('in-code').value = h.code || store.get('bp-code') || 'BHC-TEST01';
+
+  $('in-name').addEventListener('input',render);
+  $('in-type').addEventListener('change',render);
+  $('in-code').addEventListener('change',render);
+  $('gen').addEventListener('click',()=>{$('in-code').value=newCode();render();});
+
+  render();
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  if ('wakeLock' in navigator) { navigator.wakeLock.request('screen').catch(()=>{}); }
+}
+</script>
+</body>
+</html>
