@@ -73,42 +73,64 @@
     return { ok: false, status: 'Grace period expired', note: 'Signed on ' + fmt(m.signedDate) + ', not paid' };
   };
 
+  // Current code per member (after "New QR") and replaced codes
+  const currentCode = (s, m) => (s.codes && s.codes[m.code]) || m.code;
+  const findMember = (s, code) => MEMBERS.find(m => currentCode(s, m) === code) || null;
+  const randomCode = prefix => {
+    const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let out = '';
+    const r = new Uint32Array(6); crypto.getRandomValues(r);
+    for (const n of r) out += a[n % a.length];
+    return prefix + '-' + out;
+  };
+  const newQR = id => {
+    const s = load(); const m = MEMBERS.find(x => x.code === id); if (!m) return null;
+    s.codes = s.codes || {}; s.retired = s.retired || {};
+    const old = currentCode(s, m);
+    const fresh = randomCode(m.type === 'Spa' ? 'SPA' : 'BHC');
+    s.codes[m.code] = fresh;
+    s.retired[old] = { id: m.code, name: m.member, ts: Date.now() };
+    save(s);
+    return { member: m, old, code: fresh, link: 'https://pass.dc-coaching.be/#' + [fresh, m.first, m.type === 'Spa' ? 'spa' : 'bhc'].concat(m.founding ? ['f'] : []).join('~') };
+  };
+  const time = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
   const checkIn = code => {
     const s = load();
     const clean = String(code || '').trim().toUpperCase();
-    const m = MEMBERS.find(x => x.code === clean) || null;
-    const ev = evaluate(m);
+    const m = findMember(s, clean);
     const now = Date.now();
-    const st = m ? s.stats[m.code] : null;
-    const recent = m && s.checkins.find(c => c.code === m.code && now - c.ts < DUP_MINUTES * 60e3);
-    const isNew = !(s.dupBlock && recent);
-    const daysAway = st && st.last ? Math.floor((today0() - new Date(new Date(st.last).setHours(0, 0, 0, 0))) / DAY) : null;
+    let ev = evaluate(m);
+    const retired = !m && s.retired && s.retired[clean];
+    if (retired) ev = { ok: false, status: 'Unknown code', note: 'Replaced code of ' + retired.name + ' (since ' + fmt(retired.ts) + ' ' + time(retired.ts) + ')' };
 
+    // Fraud signal: this member already checked in within 2 hours
+    const earlier = m && ev.ok && s.checkins.find(c => c.mid === m.code && c.status === 'OK' && now - c.ts < DUP_MINUTES * 60e3);
+    if (earlier && s.dupBlock !== false) ev = { ok: false, status: 'Code used twice', note: 'Already checked in at ' + time(earlier.ts) + ' · possibly shared code' };
+
+    const st = m ? s.stats[m.code] : null;
+    const daysAway = st && st.last ? Math.floor((today0() - new Date(new Date(st.last).setHours(0, 0, 0, 0))) / DAY) : null;
     let visits = st ? st.visits : 0;
-    if (m && ev.ok && isNew) {
+    if (m && ev.ok) {
       visits += 1;
-      s.stats[m.code] = { visits, last: now, first: st.first || now };
+      s.stats[m.code] = { visits, last: now, first: (st && st.first) || now };
     }
-    if (!m || isNew) {
-      s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code: clean || '?', name: m ? m.member : 'Unknown code', type: m ? m.type : '', founding: !!(m && m.founding), status: ev.status, note: ev.note || (daysAway >= RETURN_DAYS && ev.ok ? 'Back after ' + daysAway + ' days' : ''), handled: ev.ok, birthday: m ? isBirthday(m) : false });
-      s.checkins = s.checkins.slice(0, 200);
-    }
+    s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code: clean || '?', mid: m ? m.code : null, name: m ? m.member : 'Unknown code', type: m ? m.type : '', founding: !!(m && m.founding), status: ev.status, note: ev.note || (daysAway >= RETURN_DAYS && ev.ok ? 'Back after ' + daysAway + ' days' : ''), handled: ev.ok, birthday: m ? isBirthday(m) : false });
+    s.checkins = s.checkins.slice(0, 200);
     save(s);
 
-    // Boodschap met voorrang: verjaardag, mijlpaal, eerste bezoek, terugkeer, quote
+    // Message priority: birthday, milestone, first visit, return, quote
     let kind = 'quote', title = 'Welcome, ' + (m ? m.first : ''), text = QUOTES[Math.floor(Math.random() * QUOTES.length)];
     if (m && ev.ok) {
-      if (!isNew) { kind = 'again'; title = 'Welcome back, ' + m.first; text = 'You already checked in today. Enjoy your session!'; }
-      else if (isBirthday(m)) { kind = 'birthday'; title = 'Happy birthday, ' + m.first + '!'; text = 'The whole Botanic team wishes you a wonderful day.'; }
+      if (isBirthday(m)) { kind = 'birthday'; title = 'Happy birthday, ' + m.first + '!'; text = 'The whole Botanic team wishes you a wonderful day.'; }
       else if (visits === 1) { kind = 'first'; title = 'Welcome to Botanic, ' + m.first; text = 'So glad you are here. This is the start of something good.'; }
       else if (visits in MILESTONES) { kind = 'milestone'; title = 'Visit number ' + visits + '!'; text = MILESTONES[visits] + ' Congratulations, ' + m.first + '.'; }
       else if (daysAway != null && daysAway >= RETURN_DAYS) { kind = 'return'; title = 'Great to see you again, ' + m.first; text = 'Every restart counts. Welcome back.'; }
     }
-    return { ok: ev.ok, status: ev.status, code: clean, founding: !!(m && m.founding), member: m, visits, kind, title, text, isNew };
+    return { ok: ev.ok, status: ev.status, code: clean, founding: !!(m && m.founding), member: m, visits, kind, title, text };
   };
 
   const handle = id => { const s = load(); const c = s.checkins.find(x => x.id === id); if (c) { c.handled = true; save(s); } };
   const setDup = v => { const s = load(); s.dupBlock = v; save(s); };
 
-  window.BotanicDemo = { MEMBERS, QUOTES, load, save, reset, checkIn, handle, setDup, evaluate, isBirthday, fmt, KEY };
+  window.BotanicDemo = { MEMBERS, QUOTES, load, save, reset, checkIn, handle, setDup, evaluate, isBirthday, fmt, KEY, newQR, currentCode };
 })();

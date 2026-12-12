@@ -59,6 +59,17 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .tools input{width:20px;height:20px;accent-color:var(--green)}
 .tools button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:500}
 .tools a{color:var(--green);font-size:14px}
+#members li{align-items:center}
+#members small{display:block;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+#members button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(19,36,28,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.sheet{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%;display:grid;gap:12px}
+.sheet h3{margin:0;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:22px}
+.sheet .qr{width:200px;height:200px;margin:0 auto}.sheet .qr svg{width:100%;height:100%}
+.sheet code{display:block;background:#f3f5f1;border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.sheet .btns{display:flex;gap:8px;flex-wrap:wrap}.sheet .btns button{min-height:44px;border-radius:10px;padding:0 14px;font-weight:600;border:1px solid var(--line);background:#fff}
+.sheet .btns .main{background:var(--green);color:#fff;border-color:var(--green)}
+.sheet p{margin:0;font-size:14px;color:var(--soft)}
 .demo{font-size:13px;color:var(--soft);margin-top:6px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}}
 </style>
@@ -76,9 +87,10 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   </section>
   <aside>
     <div class="box"><h2>Birthdays today</h2><ul id="bdays"></ul></div>
+    <div class="box"><h2>Members</h2><p class="demo" style="margin:0 0 8px">Suspect fraud? Give the member a new code: the old one stops working at once.</p><ul id="members"></ul></div>
     <div class="box"><h2>Demo</h2>
       <div class="tools">
-        <label><input type="checkbox" id="dup"> Do not count a repeat scan within 2 hours</label>
+        <label><input type="checkbox" id="dup"> Alert when a code is used twice within 2 hours</label>
         <button id="reset" type="button">Reset demo</button>
         <a href="index.html" target="_blank">Open kiosk</a>
         <a href="kaarten.html" target="_blank">Open demo cards</a>
@@ -86,6 +98,15 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     </div>
   </aside>
 </main>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <h3 id="mtitle">New QR code</h3>
+  <p id="mtext"></p>
+  <div class="qr" id="mqr"></div>
+  <code id="mlink"></code>
+  <p>In the real app this link is emailed to the member automatically. They remove the old icon and add the pass to their home screen again.</p>
+  <div class="btns"><button class="main" id="mcopy" type="button">Copy link</button><button id="mclose" type="button">Close</button></div>
+</div></div>
+<script src="../qrcode.js"></script>
 <script src="demo.js"></script>
 <script>
 {
@@ -109,9 +130,24 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
     $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>';
     $('dup').checked = s.dupBlock !== false;
+    $('members').innerHTML = BotanicDemo.MEMBERS.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('');
   };
 
   $('alerts').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { BotanicDemo.handle(b.dataset.id); render(); } });
+  $('members').addEventListener('click', e => {
+    const b = e.target.closest('button[data-new]'); if (!b) return;
+    const r = BotanicDemo.newQR(b.dataset.new); if (!r) return;
+    $('mtext').textContent = r.member.member + ': ' + r.old + ' no longer works. New code: ' + r.code + '.';
+    const q = qrcode(0, 'M'); q.addData(r.code); q.make();
+    $('mqr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    $('mlink').textContent = r.link;
+    $('modal').hidden = false; $('mcopy').textContent = 'Copy link'; $('mclose').focus();
+    render();
+  });
+  $('mcopy').addEventListener('click', () => { navigator.clipboard.writeText($('mlink').textContent).then(() => { $('mcopy').textContent = 'Copied'; }).catch(() => {}); });
+  $('mclose').addEventListener('click', () => { $('modal').hidden = true; });
+  $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
   $('dup').addEventListener('change', e => { BotanicDemo.setDup(e.target.checked); });
   $('reset').addEventListener('click', () => { BotanicDemo.reset(); render(); });
   window.addEventListener('storage', e => { if (e.key === BotanicDemo.KEY) render(); });
