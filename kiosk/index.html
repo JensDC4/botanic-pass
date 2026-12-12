@@ -193,12 +193,20 @@ button{font:inherit;cursor:pointer}
 
   const start = async () => {
     try {
+      if (!navigator.mediaDevices) throw { name: 'NoMedia' };
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       video.srcObject = stream; await video.play();
       $('camoff').hidden = true; $('scanline').hidden = false;
       loop();
     } catch (e) {
-      $('camtext').textContent = 'De camera kon niet starten. Geef de browser toegang tot de camera, of typ een code rechts.';
+      const n = (e && e.name) || '';
+      const why = !window.isSecureContext ? 'Deze pagina is niet via https geopend. Open https://pass.dc-coaching.be/kiosk/' :
+        !navigator.mediaDevices ? 'Deze browser of dit venster laat geen camera toe. Open de pagina in Chrome of Safari.' :
+        n === 'NotAllowedError' ? 'De camera werd geweigerd. Klik op het camera- of slot-icoon in de adresbalk en kies Toestaan, en kijk in Systeeminstellingen > Privacy en beveiliging > Camera of je browser aanstaat.' :
+        n === 'NotFoundError' ? 'Er werd geen camera gevonden op deze computer.' :
+        n === 'NotReadableError' ? 'De camera wordt al gebruikt door een ander programma (bv. Teams, Zoom of FaceTime). Sluit dat en probeer opnieuw.' :
+        'De camera kon niet starten (' + n + ').';
+      $('camtext').textContent = why + ' Je kunt ook een code rechts typen.';
     }
   };
 
