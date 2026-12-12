@@ -59,6 +59,7 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .tools input{width:20px;height:20px;accent-color:var(--green)}
 .tools button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:500}
 .tools a{color:var(--green);font-size:14px}
+#msearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;margin-bottom:10px;background:#fff;color:var(--ink)}
 #members li{align-items:center}
 #members small{display:block;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
 #members button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -87,7 +88,7 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   </section>
   <aside>
     <div class="box"><h2>Birthdays today</h2><ul id="bdays"></ul></div>
-    <div class="box"><h2>Members</h2><p class="demo" style="margin:0 0 8px">Suspect fraud? Give the member a new code: the old one stops working at once.</p><ul id="members"></ul></div>
+    <div class="box"><h2>Members</h2><p class="demo" style="margin:0 0 8px">Suspect fraud? Give the member a new code: the old one stops working at once.</p><input id="msearch" type="search" placeholder="Search by name or code" aria-label="Search members by name or code" autocomplete="off"><ul id="members"></ul></div>
     <div class="box"><h2>Demo</h2>
       <div class="tools">
         <label><input type="checkbox" id="dup"> Alert when a code is used twice within 2 hours</label>
@@ -130,10 +131,13 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
     $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>';
     $('dup').checked = s.dupBlock !== false;
-    $('members').innerHTML = BotanicDemo.MEMBERS.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('');
+    const term = $('msearch').value.trim().toLowerCase();
+    const list = BotanicDemo.MEMBERS.filter(m => !term || m.member.toLowerCase().includes(term) || m.first.toLowerCase().includes(term) || BotanicDemo.currentCode(s, m).toLowerCase().includes(term));
+    $('members').innerHTML = list.length ? list.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('') : '<li class="empty">No member found</li>';
   };
 
   $('alerts').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { BotanicDemo.handle(b.dataset.id); render(); } });
+  $('msearch').addEventListener('input', render);
   $('members').addEventListener('click', e => {
     const b = e.target.closest('button[data-new]'); if (!b) return;
     const r = BotanicDemo.newQR(b.dataset.new); if (!r) return;
