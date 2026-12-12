@@ -49,6 +49,7 @@ th{font-weight:600;color:var(--soft);font-size:13px;background:#f8faf7}
 td.time{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .pill.ok{background:#e3efe6;color:#1d5a3a}.pill.bad{background:var(--redbg);color:var(--red)}
+.fmtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#efe3c9;color:#6b5428;font-size:12px;font-weight:600}
 .note{display:block;color:var(--soft);font-size:13px}
 aside .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
 aside ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -104,7 +105,7 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     const open = today.filter(c => !c.handled);
     $('nBad').textContent = open.length;
     $('alerts').innerHTML = open.length ? open.map(c => `<div class="alert"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)}</small>${c.note ? ` · <span>${esc(c.note)}</span>` : ''} · ${time(c.ts)}</div><button data-id="${esc(c.id)}">Resolved</button></div>`).join('') : '<div class="empty">No alerts. All good.</div>';
-    $('rows').innerHTML = today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.birthday ? ' <span title="Birthday today">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">No check-ins yet today.</td></tr>';
+    $('rows').innerHTML = today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.founding ? ' <span class="fmtag">Founding</span>' : ''}${c.birthday ? ' <span title="Birthday today">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">No check-ins yet today.</td></tr>';
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
     $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>';
     $('dup').checked = s.dupBlock !== false;

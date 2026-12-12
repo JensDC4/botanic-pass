@@ -8,7 +8,7 @@
 
   // Ledenbestand zoals het Excel-bestand het zou aanleveren (voorbeelden)
   const MEMBERS = [
-    { code: 'BHC-TEST01', first: 'Jens', member: 'De Clerck Jens', type: 'BHC', signed: 'yes', season: 'yes', paid: 'yes', signedDate: daysAgo(120), birthday: new Date(1990, 2, 14), visits: 41, last: 2, story: 'Regular member: gets a quote' },
+    { code: 'BHC-TEST01', first: 'Jens', member: 'De Clerck Jens', type: 'BHC', signed: 'yes', season: 'yes', paid: 'yes', signedDate: daysAgo(120), birthday: new Date(1990, 2, 14), visits: 41, last: 2, story: 'Founding member: gold badge and a quote', founding: true },
     { code: 'BHC-DEMO02', first: 'Sofie', member: 'Peeters Sofie', type: 'BHC', signed: 'yes', season: 'yes', paid: 'yes', signedDate: daysAgo(200), birthday: birthdayToday(1984), visits: 63, last: 4, story: 'Birthday today' },
     { code: 'BHC-DEMO03', first: 'Tom', member: 'Janssens Tom', type: 'BHC', signed: 'yes', season: 'yes', paid: 'yes', signedDate: daysAgo(300), birthday: new Date(1979, 7, 2), visits: 99, last: 1, story: 'Reaches visit 100' },
     { code: 'SPA-DEMO04', first: 'Lotte', member: 'Willems Lotte', type: 'Spa', signed: 'yes', season: 'yes', paid: 'yes', signedDate: daysAgo(3), birthday: new Date(1995, 10, 20), visits: 0, last: null, story: 'First visit ever' },
@@ -90,7 +90,7 @@
       s.stats[m.code] = { visits, last: now, first: st.first || now };
     }
     if (!m || isNew) {
-      s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code: clean || '?', name: m ? m.member : 'Unknown code', type: m ? m.type : '', status: ev.status, note: ev.note || (daysAway >= RETURN_DAYS && ev.ok ? 'Back after ' + daysAway + ' days' : ''), handled: ev.ok, birthday: m ? isBirthday(m) : false });
+      s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code: clean || '?', name: m ? m.member : 'Unknown code', type: m ? m.type : '', founding: !!(m && m.founding), status: ev.status, note: ev.note || (daysAway >= RETURN_DAYS && ev.ok ? 'Back after ' + daysAway + ' days' : ''), handled: ev.ok, birthday: m ? isBirthday(m) : false });
       s.checkins = s.checkins.slice(0, 200);
     }
     save(s);
@@ -104,7 +104,7 @@
       else if (visits in MILESTONES) { kind = 'milestone'; title = 'Visit number ' + visits + '!'; text = MILESTONES[visits] + ' Congratulations, ' + m.first + '.'; }
       else if (daysAway != null && daysAway >= RETURN_DAYS) { kind = 'return'; title = 'Great to see you again, ' + m.first; text = 'Every restart counts. Welcome back.'; }
     }
-    return { ok: ev.ok, status: ev.status, code: clean, member: m, visits, kind, title, text, isNew };
+    return { ok: ev.ok, status: ev.status, code: clean, founding: !!(m && m.founding), member: m, visits, kind, title, text, isNew };
   };
 
   const handle = id => { const s = load(); const c = s.checkins.find(x => x.id === id); if (c) { c.handled = true; save(s); } };

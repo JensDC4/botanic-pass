@@ -93,6 +93,7 @@ button{font:inherit;cursor:pointer}
 .visits b{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:28px;color:var(--brass)}
 .why{margin:26px auto 0;font-size:14px;color:#f0c2b6;opacity:.85}
 .seen{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--sage);background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
+.fmbadge{display:inline-block;margin:0 auto 18px;padding:6px 18px;border-radius:999px;background:linear-gradient(135deg,#e8d4aa,#c8ad7f 50%,#a88a58);color:#13241c;font-family:Marcellus,Georgia,serif;letter-spacing:.1em;font-size:15px;text-transform:uppercase}
 .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--brass);width:0}
 .result.on .bar{animation:shrink linear forwards}
 @keyframes shrink{from{width:100%}to{width:0}}
@@ -101,6 +102,7 @@ button{font:inherit;cursor:pointer}
 <div class="result" id="result" role="status" aria-live="assertive">
   <div>
     <div class="icon" id="ricon"></div>
+    <div class="fmbadge" id="rfm" hidden>Founding Member</div>
     <h2 id="rtitle"></h2>
     <p class="msg" id="rtext"></p>
     <div class="visits" id="rvisits"><b id="rcount"></b><span>visits</span></div>
@@ -155,6 +157,7 @@ button{font:inherit;cursor:pointer}
     const el = $('result');
     el.className = 'result on ' + (r.ok ? 'ok' : 'bad');
     $('ricon').innerHTML = r.ok ? OK_ICON : BAD_ICON;
+    $('rfm').hidden = !(r.ok && r.founding);
     if (r.ok) {
       $('rtitle').textContent = r.title;
       $('rtext').textContent = r.text;

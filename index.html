@@ -51,6 +51,16 @@ button{font:inherit;cursor:pointer}
 .how svg{flex:none}
 .since{position:relative;margin-top:14px;padding-top:14px;border-top:1px solid rgba(200,173,127,.28);display:flex;justify-content:space-between;font-size:13px;color:var(--sage)}
 .since b{color:#eef3ee;font-weight:500}
+.fm{display:none}
+.pass.founding{background:linear-gradient(160deg,#20402f,#0f1d16 60%);box-shadow:0 18px 40px -18px rgba(10,25,18,.6),inset 0 0 0 1.5px #c8ad7f}
+.pass.founding::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(232,212,170,.16) 45%,transparent 60%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.pass.founding .chip{background:linear-gradient(135deg,#e8d4aa,#c8ad7f 50%,#a88a58);color:#13241c}
+.pass.founding .fm{display:flex;position:relative;align-items:center;gap:10px;margin-top:-4px;margin-bottom:14px;color:#e8d4aa;font-family:Marcellus,Georgia,serif;font-size:15px;letter-spacing:.08em}
+.pass.founding .fm::before,.pass.founding .fm::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c8ad7f,transparent)}
+.pass.founding .qrbox{box-shadow:0 0 0 3px #c8ad7f;z-index:2}
+.pass.founding .leaves g:first-child{opacity:.85}
+.pass.founding .since{border-top-color:rgba(232,212,170,.5)}
 </style>
 <article class="pass" aria-label="Personal membership pass">
   <svg class="leaves" viewBox="0 0 230 230" aria-hidden="true">
@@ -69,6 +79,7 @@ button{font:inherit;cursor:pointer}
     <span class="chip" id="type">Health Club</span>
   </div>
   <h1 class="hello" id="hello">Welcome</h1>
+  <div class="fm" id="fm"><span>FOUNDING MEMBER</span></div>
   <div class="qrbox">
     <div id="qr" role="img" aria-label="QR code for check-in"></div>
     <div class="code" id="code">—</div>
@@ -109,6 +120,7 @@ button{font:inherit;cursor:pointer}
 .grid{display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
 input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);color:var(--ink)}
+.tick{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}.tick input{width:20px;height:20px;min-height:0;accent-color:#c8ad7f}
 .row{display:flex;gap:8px}.row input{flex:1}
 .btn{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);color:var(--ink);font-weight:500;white-space:nowrap}
 </style>
@@ -116,8 +128,9 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   <h2 id="testh">Test data</h2>
   <p class="note">Test mode: the kiosk recognises a member by the code, not the name. Pick a demo member to switch name and code together. Members never see this section.</p>
   <div class="grid">
-    <label>Pick a demo member<select id="in-demo"><option value="">Enter manually</option><option value="BHC-TEST01|Jens|bhc">Jens: regular member, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: birthday today</option><option value="BHC-DEMO03|Tom|bhc">Tom: visit 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: first visit</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: back after 34 days</option><option value="BHC-DEMO06|Elke|bhc">Elke: within grace period</option><option value="SPA-DEMO07|Bart|spa">Bart: grace period expired (red)</option><option value="BHC-DEMO08|An|bhc">An: contract not signed (red)</option></select></label>
+    <label>Pick a demo member<select id="in-demo"><option value="">Enter manually</option><option value="BHC-TEST01|Jens|bhc|f">Jens: founding member, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: birthday today</option><option value="BHC-DEMO03|Tom|bhc">Tom: visit 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: first visit</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: back after 34 days</option><option value="BHC-DEMO06|Elke|bhc">Elke: within grace period</option><option value="SPA-DEMO07|Bart|spa">Bart: grace period expired (red)</option><option value="BHC-DEMO08|An|bhc">An: contract not signed (red)</option></select></label>
     <label>First name<input id="in-name" autocomplete="off" value="Jens"></label>
+    <label class="tick"><input type="checkbox" id="in-fm"> Founding member</label>
     <label>Membership<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
     <label>QR code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">New code</button></div></label>
   </div>
@@ -161,7 +174,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   // Link-formaat: #CODE  of  #CODE~Voornaam~spa
   const parse = h => {
     const p = decodeURIComponent(h.replace(/^#/,'')).split('~');
-    return {code: clean(p[0]), name: (p[1]||'').slice(0,30), type: p[2]==='spa'?'spa':(p[2]?'bhc':'')};
+    return {code: clean(p[0]), name: (p[1]||'').slice(0,30), type: p[2]==='spa'?'spa':(p[2]?'bhc':''), fm: p[3]==='f'};
   };
   const drawQR = code => {
     try {
@@ -180,8 +193,11 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
     $('kind').textContent = type==='spa' ? 'Botanic Spa' : 'Botanic Health Club';
     $('code').textContent = code;
     drawQR(code);
-    store.set('bp-name',name); store.set('bp-type',type); store.set('bp-code',code);
-    const want = '#'+[code,name,type].join('~');
+    const fm = $('in-fm').checked;
+    document.querySelector('.pass').classList.toggle('founding', fm);
+    $('kind').textContent = (type==='spa' ? 'Botanic Spa' : 'Botanic Health Club') + (fm ? ' · Founding' : '');
+    store.set('bp-name',name); store.set('bp-type',type); store.set('bp-code',code); store.set('bp-fm', fm?'1':'');
+    const want = '#'+[code,name,type].concat(fm?['f']:[]).join('~');
     if (location.hash!==want) history.replaceState(null,'',want);
   };
 
@@ -190,13 +206,15 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   $('test').hidden = !(demo || /[?&]test/.test(location.search));
   $('in-name').value = h.code ? h.name : (store.get('bp-name') ?? 'Jens');
   $('in-type').value = h.type || store.get('bp-type') || 'bhc';
+  $('in-fm').checked = h.code ? h.fm : !!store.get('bp-fm');
+  $('in-fm').addEventListener('change',render);
   $('in-code').value = h.code || store.get('bp-code') || 'BHC-TEST01';
 
   $('in-name').addEventListener('input',render);
   $('in-type').addEventListener('change',render);
   $('in-code').addEventListener('change',render);
   $('gen').addEventListener('click',()=>{$('in-code').value=newCode();$('in-demo').value='';render();});
-  $('in-demo').addEventListener('change',e=>{ if(!e.target.value) return; const [c,n,t]=e.target.value.split('|'); $('in-code').value=c; $('in-name').value=n; $('in-type').value=t; render(); });
+  $('in-demo').addEventListener('change',e=>{ if(!e.target.value) return; const [c,n,t,f]=e.target.value.split('|'); $('in-code').value=c; $('in-name').value=n; $('in-type').value=t; $('in-fm').checked=f==='f'; render(); });
 
   render();
 
