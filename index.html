@@ -114,8 +114,9 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
 </style>
 <section class="test" id="test" hidden aria-labelledby="testh">
   <h2 id="testh">Testgegevens</h2>
-  <p class="note">Testmodus: naam, lidtype en code zijn voorbeelden. Leden krijgen een persoonlijke link en zien dit deel niet.</p>
+  <p class="note">Testmodus: de kiosk herkent een lid aan de code, niet aan de naam. Kies een demolid om naam en code samen te wisselen. Leden zien dit deel niet.</p>
   <div class="grid">
+    <label>Demolid kiezen<select id="in-demo"><option value="">Zelf invullen</option><option value="BHC-TEST01|Jens|bhc">Jens: gewoon lid, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: jarig vandaag</option><option value="BHC-DEMO03|Tom|bhc">Tom: bezoek 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: eerste bezoek</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: terug na 34 dagen</option><option value="BHC-DEMO06|Elke|bhc">Elke: binnen respijt</option><option value="SPA-DEMO07|Bart|spa">Bart: respijt verlopen (rood)</option><option value="BHC-DEMO08|An|bhc">An: contract niet getekend (rood)</option></select></label>
     <label>Voornaam<input id="in-name" autocomplete="off" value="Jens"></label>
     <label>Lidtype<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
     <label>QR-code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">Nieuwe code</button></div></label>
@@ -194,7 +195,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   $('in-name').addEventListener('input',render);
   $('in-type').addEventListener('change',render);
   $('in-code').addEventListener('change',render);
-  $('gen').addEventListener('click',()=>{$('in-code').value=newCode();render();});
+  $('gen').addEventListener('click',()=>{$('in-code').value=newCode();$('in-demo').value='';render();});
+  $('in-demo').addEventListener('change',e=>{ if(!e.target.value) return; const [c,n,t]=e.target.value.split('|'); $('in-code').value=c; $('in-name').value=n; $('in-type').value=t; render(); });
 
   render();
 

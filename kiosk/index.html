@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer}
     <h1>Welkom. Scan je Botanic Pass.</h1>
     <p class="lead">Houd de QR-code op je telefoon voor de camera. Je check-in gebeurt automatisch.</p>
     <form class="manual" id="manual" autocomplete="off">
-      <input id="code" placeholder="Of typ je code" aria-label="Code manueel ingeven" spellcheck="false">
+      <input id="code" placeholder="Of typ je code of naam" aria-label="Code manueel ingeven" spellcheck="false">
       <button type="submit">Check in</button>
     </form>
   </section>
@@ -219,7 +219,14 @@ button{font:inherit;cursor:pointer}
   };
 
   $('start').addEventListener('click', () => { tone(true); start(); });
-  $('manual').addEventListener('submit', e => { e.preventDefault(); const v = $('code').value.trim(); if (v) { lastCode = ''; handleCode(v.toUpperCase()); $('code').value = ''; } });
+  $('manual').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('code').value.trim(); if (!v) return;
+    const low = v.toLowerCase();
+    const byName = BotanicDemo.MEMBERS.filter(m => m.first.toLowerCase() === low || m.member.toLowerCase() === low || m.member.toLowerCase().includes(low));
+    const code = byName.length === 1 ? byName[0].code : v.toUpperCase();
+    lastCode = ''; handleCode(code); $('code').value = '';
+  });
   $('result').addEventListener('click', () => { clearTimeout(hideTimer); $('result').className = 'result'; busy = false; });
   $('fs').addEventListener('click', e => { e.preventDefault(); const d = document.documentElement; (d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => {}); });
 }
