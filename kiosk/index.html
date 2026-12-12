@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,27 +58,27 @@ button{font:inherit;cursor:pointer}
     <canvas id="grab" hidden></canvas>
     <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
     <span class="scanline" id="scanline" hidden></span>
-    <span class="seen" id="seen">Nog niets gelezen</span>
+    <span class="seen" id="seen" hidden>Nothing read yet</span>
     <div class="camoff" id="camoff">
       <div>
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.3" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <p id="camtext">Klik om de camera van deze computer te gebruiken als scanner.</p>
-        <button class="go" id="start">Camera starten</button>
+        <p id="camtext">Click to use this computer's camera as the scanner.</p>
+        <button class="go" id="start">Start camera</button>
       </div>
     </div>
   </div>
   <section class="side">
     <div class="word">BOTANIC</div>
     <div class="sub">Sanctuary Antwerp</div>
-    <h1>Welkom. Scan je Botanic Pass.</h1>
-    <p class="lead">Houd de QR-code op je telefoon voor de camera. Je check-in gebeurt automatisch.</p>
+    <h1>Welcome. Scan your Botanic Pass.</h1>
+    <p class="lead">Hold the QR code on your phone up to the camera. You will be checked in automatically.</p>
     <form class="manual" id="manual" autocomplete="off">
-      <input id="code" placeholder="Of typ je code of naam" aria-label="Code manueel ingeven" spellcheck="false">
+      <input id="code" placeholder="Or type your code or name" aria-label="Enter code manually" spellcheck="false">
       <button type="submit">Check in</button>
     </form>
   </section>
 </main>
-<div class="foot"><span>Prototype met verzonnen voorbeeldleden</span><span><a href="kaarten.html" target="_blank">Demokaarten</a> · <a href="receptie.html" target="_blank">Receptiescherm</a> · <a href="#" id="fs">Volledig scherm</a></span></div>
+<div class="foot"><span>Prototype with fictional sample members</span><span><a href="kaarten.html" target="_blank">Demo cards</a> · <a href="receptie.html" target="_blank">Reception screen</a> · <a href="#" id="fs">Full screen</a></span></div>
 
 <style>
 .result{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:40px;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -103,8 +103,7 @@ button{font:inherit;cursor:pointer}
     <div class="icon" id="ricon"></div>
     <h2 id="rtitle"></h2>
     <p class="msg" id="rtext"></p>
-    <p class="why" id="rwhy"></p>
-    <div class="visits" id="rvisits"><b id="rcount"></b><span>bezoeken</span></div>
+    <div class="visits" id="rvisits"><b id="rcount"></b><span>visits</span></div>
   </div>
   <div class="bar" id="bar"></div>
 </div>
@@ -116,6 +115,7 @@ button{font:inherit;cursor:pointer}
 {
   const $ = id => document.getElementById(id);
   const video = $('video'), grab = $('grab'), ctx = grab.getContext('2d', { willReadFrequently: true });
+  let confRun = 0;
   let stream = null, busy = false, lastCode = '', lastAt = 0, hideTimer = null, audio = null;
 
   const OK_ICON = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -141,8 +141,9 @@ button{font:inherit;cursor:pointer}
     c.width = innerWidth; c.height = innerHeight;
     const cols = ['#c8ad7f', '#9fbfa8', '#eef3ee', '#4f8063'];
     const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, r: 4 + Math.random() * 6, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2, a: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
-    const t0 = performance.now();
+    const t0 = performance.now(), run = ++confRun;
     const step = t => {
+      if (run !== confRun) { x.clearRect(0, 0, c.width, c.height); return; }
       x.clearRect(0, 0, c.width, c.height);
       for (const p of ps) { p.y += p.vy; p.x += p.vx; p.a += 0.08; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
       if (t - t0 < 5500) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height);
@@ -160,14 +161,14 @@ button{font:inherit;cursor:pointer}
       $('rvisits').hidden = false;
       $('rcount').textContent = r.visits;
     } else {
-      $('rtitle').textContent = 'Meld je even aan de receptie';
-      $('rtext').textContent = 'We helpen je daar meteen verder.';
+      $('rtitle').textContent = 'Please see the reception desk';
+      $('rtext').textContent = 'They will help you right away.';
       $('rvisits').hidden = true;
     }
-    $('rwhy').textContent = r.ok ? '' : 'Prototype · code ' + (r.code || '?') + ' · reden: ' + r.status;
     const ms = r.ok ? 6000 : 6000;
     const bar = $('bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; bar.style.animationDuration = ms + 'ms';
     tone(r.ok);
+    confRun++;
     if (r.ok && ['birthday', 'milestone', 'first'].includes(r.kind)) confetti();
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => { el.className = 'result'; busy = false; }, ms);
@@ -192,7 +193,7 @@ button{font:inherit;cursor:pointer}
       if (res && res.data) {
         const raw = String(res.data);
         const hit = raw.toUpperCase().match(/[A-Z]{3}-[A-Z0-9]{6}/);
-        $('seen').textContent = 'Laatst gelezen: ' + (hit ? hit[0] : raw.slice(0, 40));
+        $('seen').textContent = 'Last read: ' + (hit ? hit[0] : raw.slice(0, 40));
         if (hit) handleCode(hit[0]);
       }
     }
@@ -208,16 +209,17 @@ button{font:inherit;cursor:pointer}
       loop();
     } catch (e) {
       const n = (e && e.name) || '';
-      const why = !window.isSecureContext ? 'Deze pagina is niet via https geopend. Open https://pass.dc-coaching.be/kiosk/' :
-        !navigator.mediaDevices ? 'Deze browser of dit venster laat geen camera toe. Open de pagina in Chrome of Safari.' :
-        n === 'NotAllowedError' ? 'De camera werd geweigerd. Klik op het camera- of slot-icoon in de adresbalk en kies Toestaan, en kijk in Systeeminstellingen > Privacy en beveiliging > Camera of je browser aanstaat.' :
-        n === 'NotFoundError' ? 'Er werd geen camera gevonden op deze computer.' :
-        n === 'NotReadableError' ? 'De camera wordt al gebruikt door een ander programma (bv. Teams, Zoom of FaceTime). Sluit dat en probeer opnieuw.' :
-        'De camera kon niet starten (' + n + ').';
-      $('camtext').textContent = why + ' Je kunt ook een code rechts typen.';
+      const why = !window.isSecureContext ? 'This page was not opened over https. Open https://pass.dc-coaching.be/kiosk/' :
+        !navigator.mediaDevices ? 'This browser or window does not allow the camera. Open the page in Chrome or Safari.' :
+        n === 'NotAllowedError' ? 'Camera access was denied. Click the camera or lock icon in the address bar and choose Allow, and check System Settings > Privacy & Security > Camera.' :
+        n === 'NotFoundError' ? 'No camera was found on this computer.' :
+        n === 'NotReadableError' ? 'The camera is in use by another app (e.g. Teams, Zoom or FaceTime). Close it and try again.' :
+        'The camera could not start (' + n + ').';
+      $('camtext').textContent = why + ' You can also type a code on the right.';
     }
   };
 
+  if (/[?&]debug/.test(location.search)) $('seen').hidden = false;
   $('start').addEventListener('click', () => { tone(true); start(); });
   $('manual').addEventListener('submit', e => {
     e.preventDefault();

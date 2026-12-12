@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Receptie check-ins (prototype)</title>
+<title>Reception check-ins (prototype)</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -62,25 +62,25 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}}
 </style>
 <header>
-  <div><h1>Check-ins vandaag</h1><div class="sub" id="today"></div></div>
-  <div class="counts"><div><b id="nAll">0</b><span>totaal</span></div><div><b id="nBhc">0</b><span>BHC</span></div><div><b id="nSpa">0</b><span>Spa</span></div><div><b id="nBad">0</b><span>te bekijken</span></div></div>
+  <div><h1>Check-ins today</h1><div class="sub" id="today"></div></div>
+  <div class="counts"><div><b id="nAll">0</b><span>total</span></div><div><b id="nBhc">0</b><span>BHC</span></div><div><b id="nSpa">0</b><span>Spa</span></div><div><b id="nBad">0</b><span>to review</span></div></div>
 </header>
 <main>
   <section>
-    <h2>Meldingen</h2>
+    <h2>Alerts</h2>
     <div class="alerts" id="alerts"></div>
-    <h2>Alle check-ins</h2>
-    <table class="stack"><thead><tr><th>Uur</th><th>Lid</th><th>Type</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
-    <p class="demo">Prototype met verzonnen voorbeeldleden. De gegevens blijven in deze browser; open de kiosk in een ander venster van dezelfde browser om het live te zien.</p>
+    <h2>All check-ins</h2>
+    <table class="stack"><thead><tr><th>Time</th><th>Member</th><th>Type</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="demo">Prototype with fictional sample members. Data stays in this browser; open the kiosk in another window of the same browser to see it live.</p>
   </section>
   <aside>
-    <div class="box"><h2>Jarig vandaag</h2><ul id="bdays"></ul></div>
+    <div class="box"><h2>Birthdays today</h2><ul id="bdays"></ul></div>
     <div class="box"><h2>Demo</h2>
       <div class="tools">
-        <label><input type="checkbox" id="dup"> Dubbele scan binnen 2 uur niet opnieuw tellen</label>
-        <button id="reset" type="button">Demo opnieuw starten</button>
-        <a href="index.html" target="_blank">Kiosk openen</a>
-        <a href="kaarten.html" target="_blank">Demokaarten openen</a>
+        <label><input type="checkbox" id="dup"> Do not count a repeat scan within 2 hours</label>
+        <button id="reset" type="button">Reset demo</button>
+        <a href="index.html" target="_blank">Open kiosk</a>
+        <a href="kaarten.html" target="_blank">Open demo cards</a>
       </div>
     </div>
   </aside>
@@ -90,8 +90,8 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const time = ts => new Date(ts).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-  $('today').textContent = new Date().toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const time = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  $('today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const render = () => {
     const s = BotanicDemo.load();
@@ -103,10 +103,10 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     $('nSpa').textContent = ok.filter(c => c.type === 'Spa').length;
     const open = today.filter(c => !c.handled);
     $('nBad').textContent = open.length;
-    $('alerts').innerHTML = open.length ? open.map(c => `<div class="alert"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)}</small>${c.note ? ` · <span>${esc(c.note)}</span>` : ''} · ${time(c.ts)}</div><button data-id="${esc(c.id)}">Afgehandeld</button></div>`).join('') : '<div class="empty">Geen meldingen. Alles in orde.</div>';
-    $('rows').innerHTML = today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.birthday ? ' <span title="Jarig vandaag">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Ingecheckt' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">Nog geen check-ins vandaag.</td></tr>';
+    $('alerts').innerHTML = open.length ? open.map(c => `<div class="alert"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)}</small>${c.note ? ` · <span>${esc(c.note)}</span>` : ''} · ${time(c.ts)}</div><button data-id="${esc(c.id)}">Resolved</button></div>`).join('') : '<div class="empty">No alerts. All good.</div>';
+    $('rows').innerHTML = today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.birthday ? ' <span title="Birthday today">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">No check-ins yet today.</td></tr>';
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
-    $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Niemand</li>';
+    $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>';
     $('dup').checked = s.dupBlock !== false;
   };
 

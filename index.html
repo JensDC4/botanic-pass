@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer}
 .since{position:relative;margin-top:14px;padding-top:14px;border-top:1px solid rgba(200,173,127,.28);display:flex;justify-content:space-between;font-size:13px;color:var(--sage)}
 .since b{color:#eef3ee;font-weight:500}
 </style>
-<article class="pass" aria-label="Persoonlijke ledenpas">
+<article class="pass" aria-label="Personal membership pass">
   <svg class="leaves" viewBox="0 0 230 230" aria-hidden="true">
     <defs><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f6b52"/><stop offset="1" stop-color="#1d3a2c"/></linearGradient></defs>
     <g fill="url(#lf)" stroke="#5d8a6e" stroke-width="1">
@@ -68,16 +68,16 @@ button{font:inherit;cursor:pointer}
     <div><div class="word">BOTANIC</div><div class="sub">Sanctuary Antwerp</div></div>
     <span class="chip" id="type">Health Club</span>
   </div>
-  <h1 class="hello" id="hello">Welkom</h1>
+  <h1 class="hello" id="hello">Welcome</h1>
   <div class="qrbox">
-    <div id="qr" role="img" aria-label="QR-code voor check-in"></div>
+    <div id="qr" role="img" aria-label="QR code for check-in"></div>
     <div class="code" id="code">—</div>
   </div>
   <div class="how">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
-    Houd je scherm voor de scanner aan de ingang.
+    Hold your screen up to the scanner at the entrance.
   </div>
-  <div class="since"><span>Lid</span><b id="kind">Botanic Health Club</b></div>
+  <div class="since"><span>Member</span><b id="kind">Botanic Health Club</b></div>
 </article>
 
 <style>
@@ -93,8 +93,8 @@ button{font:inherit;cursor:pointer}
 .steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--brass);font-style:normal;font-size:13px;font-weight:600;display:grid;place-items:center}
 </style>
 <section class="add" aria-labelledby="addh">
-  <h2 id="addh">Zet je pas op je beginscherm</h2>
-  <p>Dan staat je QR-code met één tik klaar, net als een app.</p>
+  <h2 id="addh">Add your pass to your home screen</h2>
+  <p>Your QR code is then one tap away, just like an app.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-ios" aria-selected="true">iPhone</button>
     <button role="tab" id="t-and" aria-selected="false">Android</button>
@@ -113,13 +113,13 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
 .btn{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel);color:var(--ink);font-weight:500;white-space:nowrap}
 </style>
 <section class="test" id="test" hidden aria-labelledby="testh">
-  <h2 id="testh">Testgegevens</h2>
-  <p class="note">Testmodus: de kiosk herkent een lid aan de code, niet aan de naam. Kies een demolid om naam en code samen te wisselen. Leden zien dit deel niet.</p>
+  <h2 id="testh">Test data</h2>
+  <p class="note">Test mode: the kiosk recognises a member by the code, not the name. Pick a demo member to switch name and code together. Members never see this section.</p>
   <div class="grid">
-    <label>Demolid kiezen<select id="in-demo"><option value="">Zelf invullen</option><option value="BHC-TEST01|Jens|bhc">Jens: gewoon lid, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: jarig vandaag</option><option value="BHC-DEMO03|Tom|bhc">Tom: bezoek 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: eerste bezoek</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: terug na 34 dagen</option><option value="BHC-DEMO06|Elke|bhc">Elke: binnen respijt</option><option value="SPA-DEMO07|Bart|spa">Bart: respijt verlopen (rood)</option><option value="BHC-DEMO08|An|bhc">An: contract niet getekend (rood)</option></select></label>
-    <label>Voornaam<input id="in-name" autocomplete="off" value="Jens"></label>
-    <label>Lidtype<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
-    <label>QR-code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">Nieuwe code</button></div></label>
+    <label>Pick a demo member<select id="in-demo"><option value="">Enter manually</option><option value="BHC-TEST01|Jens|bhc">Jens: regular member, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: birthday today</option><option value="BHC-DEMO03|Tom|bhc">Tom: visit 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: first visit</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: back after 34 days</option><option value="BHC-DEMO06|Elke|bhc">Elke: within grace period</option><option value="SPA-DEMO07|Bart|spa">Bart: grace period expired (red)</option><option value="BHC-DEMO08|An|bhc">An: contract not signed (red)</option></select></label>
+    <label>First name<input id="in-name" autocomplete="off" value="Jens"></label>
+    <label>Membership<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
+    <label>QR code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">New code</button></div></label>
   </div>
 </section>
 
@@ -133,8 +133,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
     set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   };
   const STEPS = {
-    ios:['Open deze pagina in Safari of Chrome.','Tik op het deel-icoon (vierkant met pijl omhoog): in Safari onderaan, in Chrome rechtsboven in de adresbalk.','Kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.'],
-    and:['Open deze pagina in Chrome.','Tik rechtsboven op de drie puntjes.','Kies <b>Toevoegen aan startscherm</b> en bevestig.']
+    ios:['Open this page in Safari or Chrome.','Tap the share icon (square with an arrow): at the bottom in Safari, top right in the address bar in Chrome.','Choose <b>Add to Home Screen</b> and tap <b>Add</b>.'],
+    and:['Open this page in Chrome.','Tap the three dots at the top right.','Choose <b>Add to Home screen</b> and confirm.']
   };
   const showSteps = k => {
     $('steps').innerHTML = STEPS[k].map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join('');
@@ -155,7 +155,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
 
   const greet = () => {
     const h=new Date().getHours();
-    return h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+    return h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   };
 
   // Link-formaat: #CODE  of  #CODE~Voornaam~spa
@@ -169,7 +169,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
       $('qr').innerHTML = q.createSvgTag({cellSize:8, margin:0, scalable:true});
       const svg = $('qr').querySelector('svg');
       if (svg) { svg.querySelectorAll('path').forEach(p=>p.setAttribute('fill','#13241c')); }
-    } catch(e) { $('qr').textContent = 'QR kon niet laden'; }
+    } catch(e) { $('qr').textContent = 'QR code could not load'; }
   };
   const render = () => {
     const name = $('in-name').value.trim();
