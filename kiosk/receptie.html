@@ -116,6 +116,9 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   const time = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   $('today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+  // Only touch the page when something really changed, so alerts do not re-animate (flicker) every refresh
+  const last = {};
+  const put = (id, html) => { if (last[id] !== html) { last[id] = html; $(id).innerHTML = html; } };
   const render = () => {
     const s = BotanicDemo.load();
     const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -126,14 +129,14 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     $('nSpa').textContent = ok.filter(c => c.type === 'Spa').length;
     const open = today.filter(c => !c.handled);
     $('nBad').textContent = open.length;
-    $('alerts').innerHTML = open.length ? open.map(c => `<div class="alert"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)}</small>${c.note ? ` · <span>${esc(c.note)}</span>` : ''} · ${time(c.ts)}</div><button data-id="${esc(c.id)}">Resolved</button></div>`).join('') : '<div class="empty">No alerts. All good.</div>';
-    $('rows').innerHTML = today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.founding ? ' <span class="fmtag">Founding</span>' : ''}${c.birthday ? ' <span title="Birthday today">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">No check-ins yet today.</td></tr>';
+    put('alerts', open.length ? open.map(c => `<div class="alert"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)}</small>${c.note ? ` · <span>${esc(c.note)}</span>` : ''} · ${time(c.ts)}</div><button data-id="${esc(c.id)}">Resolved</button></div>`).join('') : '<div class="empty">No alerts. All good.</div>');
+    put('rows', today.length ? today.map(c => `<tr><td class="time">${time(c.ts)}</td><td>${esc(c.name)}${c.founding ? ' <span class="fmtag">Founding</span>' : ''}${c.birthday ? ' <span title="Birthday today">🎂</span>' : ''}${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</td><td>${esc(c.type || '—')}</td><td><span class="pill ${c.status === 'OK' ? 'ok' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">No check-ins yet today.</td></tr>');
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
-    $('bdays').innerHTML = bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>';
+    put('bdays', bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>');
     $('dup').checked = s.dupBlock !== false;
     const term = $('msearch').value.trim().toLowerCase();
     const list = BotanicDemo.MEMBERS.filter(m => !term || m.member.toLowerCase().includes(term) || m.first.toLowerCase().includes(term) || BotanicDemo.currentCode(s, m).toLowerCase().includes(term));
-    $('members').innerHTML = list.length ? list.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('') : '<li class="empty">No member found</li>';
+    put('members', list.length ? list.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('') : '<li class="empty">No member found</li>');
   };
 
   $('alerts').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { BotanicDemo.handle(b.dataset.id); render(); } });
