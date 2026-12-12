@@ -41,7 +41,7 @@
 
   const MILESTONES = { 1: null, 10: 'Ten visits! The habit is taking hold.', 25: 'Twenty-five visits. You are on a roll.', 50: 'Fifty visits. That is no coincidence any more.', 75: 'Seventy-five visits. Impressive.', 100: 'One hundred visits. That is dedication.', 150: 'One hundred and fifty. You are part of the furniture.', 200: 'Two hundred visits. Hats off.', 250: 'Two hundred and fifty. An example to many.', 300: 'Three hundred visits. What a run.', 365: 'Three hundred and sixty-five: a full year of visits.', 400: 'Four hundred visits. Legendary.', 500: 'Five hundred visits. Botanic is your second home.', 750: 'Seven hundred and fifty. Unheard of.', 1000: 'One thousand visits. Words fall short.' };
 
-  const KEY = 'botanic-kiosk-demo-v1';
+  const KEY = 'botanic-kiosk-demo-v2';
   const GRACE_DAYS = 15;
   const RETURN_DAYS = 21;
   const DUP_MINUTES = 120;
@@ -51,8 +51,35 @@
     for (const m of MEMBERS) {
       stats[m.code] = { visits: m.visits, last: m.last == null ? null : daysAgo(m.last).getTime() + 18 * 3600e3, first: m.visits ? daysAgo(500).getTime() : null };
     }
-    return { stats, checkins: [], dupBlock: true };
+    return { stats, checkins: history(), dupBlock: true, daypasses: seedDayPasses() };
   };
+
+  // Sample history of the last 28 days (fictional), so the reports have something to show
+  const history = () => {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const valid = MEMBERS.filter(m => m.paid === 'yes' && m.season === 'yes' && m.visits > 0);
+    const out = [];
+    for (let d = 28; d >= 1; d--) {
+      const day = daysAgo(d), weekend = [0, 6].includes(day.getDay());
+      const n = 2 + Math.floor(rnd() * (weekend ? 4 : 7));
+      for (let i = 0; i < n; i++) {
+        const m = valid[Math.floor(rnd() * valid.length)];
+        const slots = weekend ? [9, 10, 10, 11, 11, 12] : [7, 7, 8, 8, 9, 12, 12, 13, 17, 18, 18, 19, 19, 20];
+        const h = slots[Math.floor(rnd() * slots.length)], min = Math.floor(rnd() * 60);
+        const ts = day.getTime() + h * 3600e3 + min * 60e3;
+        out.push({ id: 'h' + ts + i, ts, code: m.code, mid: m.code, name: m.member, type: m.type, founding: !!m.founding, status: 'OK', note: '', handled: true, sample: true });
+      }
+      if (rnd() < 0.25) { const ts = day.getTime() + 18 * 3600e3 + 10 * 60e3; out.push({ id: 'h' + ts + 'r', ts, code: 'SPA-DEMO07', mid: 'SPA-DEMO07', name: 'Wouters Bart', type: 'Spa', status: 'Grace period expired', note: '', handled: true, sample: true }); }
+      if (rnd() < 0.3) { const ts = day.getTime() + 11 * 3600e3; out.push({ id: 'h' + ts + 'd', ts, code: 'DAY-OLD' + d, mid: null, name: 'Day pass guest', type: 'Day pass', partner: 'OPUS House', status: 'OK', note: 'OPUS House', handled: true, sample: true }); }
+    }
+    return out.sort((a, b) => b.ts - a.ts);
+  };
+  const isoDay = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const seedDayPasses = () => [
+    { code: 'DAY-OPUS01', name: 'Emma Verhoeven', partner: 'OPUS House', date: isoDay(new Date()), created: Date.now(), used: null },
+    { code: 'DAY-OPUS02', name: 'Lucas Dubois', partner: 'OPUS House', date: isoDay(daysAgo(1)), created: daysAgo(3).getTime(), used: daysAgo(1).getTime() + 10.5 * 3600e3 },
+    { code: 'DAY-OPUS03', name: 'Nora Smets', partner: 'OPUS House', date: isoDay(daysAgo(-1)), created: Date.now(), used: null }
+  ];
   const load = () => {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stats) return s; } catch (e) {}
     const s = fresh(); save(s); return s;
@@ -97,8 +124,9 @@
   const checkIn = code => {
     const s = load();
     const clean = String(code || '').trim().toUpperCase();
-    const m = findMember(s, clean);
     const now = Date.now();
+    if (clean.startsWith('DAY-')) return dayPassCheckIn(s, clean, now);
+    const m = findMember(s, clean);
     let ev = evaluate(m);
     const retired = !m && s.retired && s.retired[clean];
     if (retired) ev = { ok: false, status: 'Unknown code', note: 'Replaced code of ' + retired.name + ' (since ' + fmt(retired.ts) + ' ' + time(retired.ts) + ')' };
@@ -115,7 +143,7 @@
       s.stats[m.code] = { visits, last: now, first: (st && st.first) || now };
     }
     s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code: clean || '?', mid: m ? m.code : null, name: m ? m.member : 'Unknown code', type: m ? m.type : '', founding: !!(m && m.founding), status: ev.status, note: ev.note || (daysAway >= RETURN_DAYS && ev.ok ? 'Back after ' + daysAway + ' days' : ''), handled: ev.ok, birthday: m ? isBirthday(m) : false });
-    s.checkins = s.checkins.slice(0, 200);
+    s.checkins = s.checkins.slice(0, 3000);
     save(s);
 
     // Message priority: birthday, milestone, first visit, return, quote
@@ -129,8 +157,27 @@
     return { ok: ev.ok, status: ev.status, code: clean, founding: !!(m && m.founding), member: m, visits, kind, title, text };
   };
 
+  const dayLink = p => 'https://pass.dc-coaching.be/#' + [p.code, encodeURIComponent(p.name || 'Guest'), 'day', p.date].join('~');
+  const createDayPass = ({ name, partner, date }) => {
+    const s = load(); s.daypasses = s.daypasses || [];
+    const p = { code: randomCode('DAY'), name: (name || '').trim() || 'Guest', partner: partner || 'OPUS House', date: date || isoDay(new Date()), created: Date.now(), used: null };
+    s.daypasses.unshift(p); save(s);
+    return Object.assign({ link: dayLink(p) }, p);
+  };
+  const dayPassCheckIn = (s, code, now) => {
+    const p = (s.daypasses || []).find(x => x.code === code);
+    let ok = false, status, note = '';
+    if (!p) status = 'Unknown code';
+    else if (p.used) { status = 'Day pass already used'; note = 'Used on ' + fmt(p.used) + ' at ' + time(p.used) + ' · ' + p.partner; }
+    else if (p.date !== isoDay(now)) { status = 'Day pass not valid today'; note = 'Valid on ' + fmt(p.date + 'T12:00') + ' · ' + p.partner; }
+    else { ok = true; status = 'OK'; note = p.partner; p.used = now; }
+    s.checkins.unshift({ id: now + '-' + Math.random().toString(36).slice(2, 6), ts: now, code, mid: null, name: p ? p.name + ' (day pass)' : 'Unknown code', type: p ? 'Day pass' : '', partner: p ? p.partner : '', status, note, handled: ok });
+    save(s);
+    return { ok, status, code, founding: false, member: null, visits: null, kind: 'daypass', title: p ? 'Welcome, ' + p.name.split(' ')[0] : '', text: 'Enjoy your day at Botanic.' };
+  };
+
   const handle = id => { const s = load(); const c = s.checkins.find(x => x.id === id); if (c) { c.handled = true; save(s); } };
   const setDup = v => { const s = load(); s.dupBlock = v; save(s); };
 
-  window.BotanicDemo = { MEMBERS, QUOTES, load, save, reset, checkIn, handle, setDup, evaluate, isBirthday, fmt, KEY, newQR, currentCode };
+  window.BotanicDemo = { MEMBERS, QUOTES, load, save, reset, checkIn, handle, setDup, evaluate, isBirthday, fmt, KEY, newQR, currentCode, createDayPass, dayLink, isoDay };
 })();

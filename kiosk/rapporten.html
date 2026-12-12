@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Check-in reports (prototype)</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a manager's monthly sheet: calm, exact, numbers first
+   IDEA: the club's attendance ledger, summarised
+   PICTURE: busiest hours as tall bars, then visits per day
+   COLOUR and TYPE: linen ground, forest green bars, brass for the peak; Marcellus + Inter
+   LAYOUT: filters, four figures, two charts, then tables with export */
+:root{--bg:#f3f5f1;--card:#fff;--ink:#13241c;--soft:#5b6f62;--line:#dde5de;--green:#1d3a2c;--bar:#2f5a44;--brass:#b8975f;--red:#9a3b2c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#eef3ee;padding:20px clamp(16px,4vw,40px)}
+header h1{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:28px;margin:0}
+header p{margin:2px 0 0;color:#9fbfa8;font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 48px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:20px}
+.filters label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.filters select,.filters input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;padding:0 16px;font-weight:600;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:40px;line-height:1.05}
+.kpi span{font-size:13px;color:var(--soft)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header><h1>Check-in reports</h1><p id="sub">Prototype · the history before today is fictional sample data</p></header>
+<div class="wrap">
+  <div class="filters">
+    <label>Period<select id="period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label>
+    <label id="lfrom" hidden>From<input type="date" id="from"></label>
+    <label id="lto" hidden>To<input type="date" id="to"></label>
+    <label>Type<select id="type"><option value="">All</option><option>BHC</option><option>Spa</option><option>Day pass</option></select></label>
+    <button class="btn" id="csv" type="button">Export to Excel (CSV)</button>
+  </div>
+  <section class="kpis">
+    <div class="kpi"><b id="kCheck">0</b><span>check-ins</span></div>
+    <div class="kpi"><b id="kUnique">0</b><span>different members</span></div>
+    <div class="kpi"><b id="kDay">0</b><span>day passes used</span></div>
+    <div class="kpi"><b id="kRef">0</b><span>refused scans</span></div>
+  </section>
+
+<style>
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.card .lead{font-size:13px;color:var(--soft);margin:0 0 12px}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:3px;height:180px;border-bottom:1px solid var(--line)}
+.bars div{position:relative;background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
+.bars div.peak{background:var(--brass)}
+.bars div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;color:var(--soft);padding-bottom:2px}
+.axis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;font-size:11px;color:var(--soft);text-align:center;margin-top:4px}
+</style>
+  <section class="charts">
+    <div class="card"><h2>Busiest hours</h2><p class="lead" id="hourLead">Check-ins per hour of the day</p><div class="bars" id="hours"></div><div class="axis" id="hoursAxis"></div></div>
+    <div class="card"><h2>Check-ins per day</h2><p class="lead" id="dayLead">Daily total in the period</p><div class="bars" id="days"></div><div class="axis" id="daysAxis"></div></div>
+  </section>
+
+<style>
+.tables{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.tables{grid-template-columns:1fr}}
+.scroll{overflow:auto;max-height:420px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--red);font-weight:600}
+.log{margin-top:14px}
+</style>
+  <section class="tables">
+    <div class="card"><h2>Visits per member</h2><p class="lead">Most frequent visitors first (day passes are counted above)</p><div class="scroll"><table><thead><tr><th>Member</th><th>Type</th><th class="n">Visits</th><th>Last check-in</th></tr></thead><tbody id="members"></tbody></table></div></div>
+    <div class="card"><h2>Refused scans</h2><p class="lead">Reason only visible to staff</p><div class="scroll"><table><thead><tr><th>When</th><th>Name</th><th>Reason</th></tr></thead><tbody id="refused"></tbody></table></div></div>
+  </section>
+  <section class="card log"><h2>Full log</h2><p class="lead">Every scan with date and time, newest first</p><div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Type</th><th>Status</th></tr></thead><tbody id="log"></tbody></table></div></section>
+</div>
+
+<script src="demo.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const dstr = ts => new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const tstr = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const iso = BotanicDemo.isoDay;
+
+  const range = () => {
+    const v = $('period').value, now = new Date();
+    let from = day0(now), to = new Date(day0(now).getTime() + 864e5 - 1);
+    if (v === '7') from = new Date(from.getTime() - 6 * 864e5);
+    if (v === '30') from = new Date(from.getTime() - 29 * 864e5);
+    if (v === 'month') from = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (v === 'custom' && $('from').value && $('to').value) { from = new Date($('from').value + 'T00:00'); to = new Date($('to').value + 'T23:59:59'); }
+    return { from, to };
+  };
+
+  let rows = [];
+  const render = () => {
+    const custom = $('period').value === 'custom';
+    $('lfrom').hidden = $('lto').hidden = !custom;
+    const { from, to } = range(), type = $('type').value;
+    const all = BotanicDemo.load().checkins.filter(c => c.ts >= from.getTime() && c.ts <= to.getTime() && (!type || c.type === type));
+    rows = all;
+    const ok = all.filter(c => c.status === 'OK');
+    $('kCheck').textContent = ok.length;
+    $('kUnique').textContent = new Set(ok.filter(c => c.mid).map(c => c.mid)).size;
+    $('kDay').textContent = ok.filter(c => c.type === 'Day pass').length;
+    $('kRef').textContent = all.length - ok.length;
+
+    // hours 6..22
+    const hrs = Array.from({ length: 17 }, (_, i) => i + 6), hc = hrs.map(h => ok.filter(c => new Date(c.ts).getHours() === h).length);
+    const hmax = Math.max(1, ...hc), peak = hc.indexOf(Math.max(...hc));
+    $('hours').innerHTML = hc.map((n, i) => `<div class="${i === peak && n ? 'peak' : ''}" style="height:${n / hmax * 100}%" title="${hrs[i]}:00 · ${n}">${n ? `<span>${n}</span>` : ''}</div>`).join('');
+    $('hoursAxis').innerHTML = hrs.map(h => `<span>${h % 2 === 0 ? h : ''}</span>`).join('');
+    $('hourLead').textContent = ok.length ? 'Busiest hour: ' + hrs[peak] + ':00–' + (hrs[peak] + 1) + ':00 (' + hc[peak] + ' check-ins)' : 'No check-ins in this period';
+
+    // days
+    const days = []; for (let t = day0(from).getTime(); t <= to.getTime(); t += 864e5) days.push(iso(t));
+    const dc = days.map(d => ok.filter(c => iso(c.ts) === d).length), dmax = Math.max(1, ...dc);
+    $('days').innerHTML = dc.map((n, i) => `<div style="height:${n / dmax * 100}%" title="${days[i]} · ${n}">${days.length <= 14 && n ? `<span>${n}</span>` : ''}</div>`).join('');
+    const step = Math.ceil(days.length / 8);
+    $('daysAxis').innerHTML = days.map((d, i) => `<span>${i % step === 0 ? Number(d.slice(8)) + '/' + Number(d.slice(5, 7)) : ''}</span>`).join('');
+    $('dayLead').textContent = days.length > 1 ? 'Average ' + (ok.length / days.length).toFixed(1) + ' check-ins per day' : 'Daily total';
+
+    // members
+    const by = {};
+    for (const c of ok.filter(x => x.mid)) { const k = c.mid; by[k] = by[k] || { name: c.name, type: c.type, n: 0, last: 0 }; by[k].n++; by[k].last = Math.max(by[k].last, c.ts); }
+    const ms = Object.values(by).sort((a, b) => b.n - a.n);
+    $('members').innerHTML = ms.length ? ms.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.type)}</td><td class="n">${m.n}</td><td class="t">${dstr(m.last)} ${tstr(m.last)}</td></tr>`).join('') : '<tr><td colspan="4">No check-ins</td></tr>';
+    const ref = all.filter(c => c.status !== 'OK');
+    $('refused').innerHTML = ref.length ? ref.map(c => `<tr><td class="t">${dstr(c.ts)} ${tstr(c.ts)}</td><td>${esc(c.name)}</td><td class="bad">${esc(c.status)}</td></tr>`).join('') : '<tr><td colspan="3">None</td></tr>';
+    $('log').innerHTML = all.slice(0, 300).map(c => `<tr><td class="t">${dstr(c.ts)}</td><td class="t">${tstr(c.ts)}</td><td>${esc(c.name)}</td><td>${esc(c.type || '—')}</td><td class="${c.status === 'OK' ? '' : 'bad'}">${c.status === 'OK' ? 'Checked in' : esc(c.status)}</td></tr>`).join('') || '<tr><td colspan="5">No scans</td></tr>';
+    $('sub').textContent = dstr(from) + ' – ' + dstr(to) + ' · prototype · the history before today is fictional sample data';
+  };
+
+  $('csv').addEventListener('click', () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['Date', 'Time', 'Name', 'Type', 'Status', 'Note'].join(';')].concat(rows.slice().reverse().map(c => [iso(c.ts), tstr(c.ts), q(c.name), q(c.type), q(c.status === 'OK' ? 'Checked in' : c.status), q(c.note)].join(';')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'botanic-check-ins-' + iso(range().from) + '-to-' + iso(range().to) + '.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  ['period', 'type', 'from', 'to'].forEach(id => $(id).addEventListener('change', render));
+  window.addEventListener('storage', e => { if (e.key === BotanicDemo.KEY) render(); });
+  render();
+}
+</script>
+</body>
+</html>

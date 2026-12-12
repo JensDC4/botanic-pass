@@ -78,7 +78,7 @@ button{font:inherit;cursor:pointer}
     </form>
   </section>
 </main>
-<div class="foot"><span>Prototype with fictional sample members</span><span><a href="kaarten.html" target="_blank">Demo cards</a> · <a href="receptie.html" target="_blank">Reception screen</a> · <a href="#" id="fs">Full screen</a></span></div>
+<div class="foot"><span>Prototype with fictional sample members</span><span><a href="kaarten.html" target="_blank">Demo cards</a> · <a href="receptie.html" target="_blank">Reception screen</a> · <a href="rapporten.html" target="_blank">Reports</a> · <a href="#" id="fs">Full screen</a></span></div>
 
 <style>
 .result{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:40px;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -161,7 +161,7 @@ button{font:inherit;cursor:pointer}
     if (r.ok) {
       $('rtitle').textContent = r.title;
       $('rtext').textContent = r.text;
-      $('rvisits').hidden = false;
+      $('rvisits').hidden = r.visits == null;
       $('rcount').textContent = r.visits;
     } else {
       $('rtitle').textContent = 'Please see the reception desk';

@@ -88,7 +88,7 @@ button{font:inherit;cursor:pointer}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
     Hold your screen up to the scanner at the entrance.
   </div>
-  <div class="since"><span>Member</span><b id="kind">Botanic Health Club</b></div>
+  <div class="since"><span id="sincelabel">Member</span><b id="kind">Botanic Health Club</b></div>
 </article>
 
 <style>
@@ -131,7 +131,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
     <label>Pick a demo member<select id="in-demo"><option value="">Enter manually</option><option value="BHC-TEST01|Jens|bhc|f">Jens: founding member, quote</option><option value="BHC-DEMO02|Sofie|bhc">Sofie: birthday today</option><option value="BHC-DEMO03|Tom|bhc">Tom: visit 100</option><option value="SPA-DEMO04|Lotte|spa">Lotte: first visit</option><option value="BHC-DEMO05|Pieter|bhc">Pieter: back after 34 days</option><option value="BHC-DEMO06|Elke|bhc">Elke: within grace period</option><option value="SPA-DEMO07|Bart|spa">Bart: grace period expired (red)</option><option value="BHC-DEMO08|An|bhc">An: contract not signed (red)</option></select></label>
     <label>First name<input id="in-name" autocomplete="off" value="Jens"></label>
     <label class="tick"><input type="checkbox" id="in-fm"> Founding member</label>
-    <label>Membership<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option></select></label>
+    <label>Membership<select id="in-type"><option value="bhc">Botanic Health Club</option><option value="spa">Spa</option><option value="day">Day pass</option></select></label>
     <label>QR code<div class="row"><input id="in-code" autocomplete="off" spellcheck="false"><button class="btn" id="gen" type="button">New code</button></div></label>
   </div>
 </section>
@@ -174,7 +174,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   // Link-formaat: #CODE  of  #CODE~Voornaam~spa
   const parse = h => {
     const p = decodeURIComponent(h.replace(/^#/,'')).split('~');
-    return {code: clean(p[0]), name: (p[1]||'').slice(0,30), type: p[2]==='spa'?'spa':(p[2]?'bhc':''), fm: p[3]==='f'};
+    return {code: clean(p[0]), name: (p[1]||'').slice(0,30), type: p[2]==='spa'?'spa':p[2]==='day'?'day':(p[2]?'bhc':''), fm: p[3]==='f', date: p[2]==='day' ? (p[3]||'') : ''};
   };
   const drawQR = code => {
     try {
@@ -184,20 +184,24 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
       if (svg) { svg.querySelectorAll('path').forEach(p=>p.setAttribute('fill','#13241c')); }
     } catch(e) { $('qr').textContent = 'QR code could not load'; }
   };
+  let dayDate = '';
   const render = () => {
     const name = $('in-name').value.trim();
     const type = $('in-type').value;
     const code = clean($('in-code').value) || newCode();
     $('hello').textContent = name ? `${greet()}, ${name}` : greet();
-    $('type').textContent = type==='spa' ? 'Spa' : 'Health Club';
+    $('type').textContent = type==='spa' ? 'Spa' : type==='day' ? 'Day Pass' : 'Health Club';
     $('kind').textContent = type==='spa' ? 'Botanic Spa' : 'Botanic Health Club';
     $('code').textContent = code;
     drawQR(code);
     const fm = $('in-fm').checked;
     document.querySelector('.pass').classList.toggle('founding', fm);
-    $('kind').textContent = (type==='spa' ? 'Botanic Spa' : 'Botanic Health Club') + (fm ? ' · Founding' : '');
+    const dd = dayDate ? new Date(dayDate + 'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'today';
+    $('kind').textContent = type==='day' ? 'Single use · valid ' + dd : (type==='spa' ? 'Botanic Spa' : 'Botanic Health Club') + (fm ? ' · Founding' : '');
+    $('sincelabel').textContent = type==='day' ? 'Day pass' : 'Member';
+    document.getElementById('addh').closest('section').hidden = type==='day';
     store.set('bp-name',name); store.set('bp-type',type); store.set('bp-code',code); store.set('bp-fm', fm?'1':'');
-    const want = '#'+[code,name,type].concat(fm?['f']:[]).join('~');
+    const want = '#'+[code,encodeURIComponent(name),type].concat(type==='day'?[dayDate]:fm?['f']:[]).join('~');
     if (location.hash!==want) history.replaceState(null,'',want);
   };
 
@@ -207,6 +211,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
   $('in-name').value = h.code ? h.name : (store.get('bp-name') ?? 'Jens');
   $('in-type').value = h.type || store.get('bp-type') || 'bhc';
   $('in-fm').checked = h.code ? h.fm : !!store.get('bp-fm');
+  dayDate = h.date || '';
   $('in-fm').addEventListener('change',render);
   $('in-code').value = h.code || store.get('bp-code') || 'BHC-TEST01';
 

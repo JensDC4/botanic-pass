@@ -59,6 +59,11 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .tools input{width:20px;height:20px;accent-color:var(--green)}
 .tools button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:500}
 .tools a{color:var(--green);font-size:14px}
+.wide{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;font-weight:600;margin-bottom:10px}
+#daypasses li{align-items:center}#daypasses small{display:block;color:var(--soft);font-size:12px}
+.st{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}.st.u{background:#e3efe6;color:#1d5a3a}.st.x{background:#eceeea;color:#5b6f62}.st.f{background:#efe3c9;color:#6b5428}
+.sheet label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.sheet input,.sheet select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
 #msearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;margin-bottom:10px;background:#fff;color:var(--ink)}
 #members li{align-items:center}
 #members small{display:block;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
@@ -88,6 +93,7 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   </section>
   <aside>
     <div class="box"><h2>Birthdays today</h2><ul id="bdays"></ul></div>
+    <div class="box"><h2>Day passes</h2><p class="demo" style="margin:0 0 8px">Single use, valid on one date. For guests of OPUS House or other partners.</p><button class="wide" id="dpnew" type="button">New day pass</button><ul id="daypasses"></ul></div>
     <div class="box"><h2>Members</h2><p class="demo" style="margin:0 0 8px">Suspect fraud? Give the member a new code: the old one stops working at once.</p><input id="msearch" type="search" placeholder="Search by name or code" aria-label="Search members by name or code" autocomplete="off"><ul id="members"></ul></div>
     <div class="box"><h2>Demo</h2>
       <div class="tools">
@@ -95,17 +101,27 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
         <button id="reset" type="button">Reset demo</button>
         <a href="index.html" target="_blank">Open kiosk</a>
         <a href="kaarten.html" target="_blank">Open demo cards</a>
+        <a href="rapporten.html" target="_blank">Open reports</a>
       </div>
     </div>
   </aside>
 </main>
+<div class="modal" id="dpmodal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dptitle">
+  <h3 id="dptitle">New day pass</h3>
+  <form id="dpform" class="sheet" style="padding:0;gap:12px">
+    <label>Guest name<input id="dpname" autocomplete="off" placeholder="e.g. Emma Verhoeven"></label>
+    <label>Sold by<select id="dppartner"><option>OPUS House</option><option>Botanic reception</option><option>Other partner</option></select></label>
+    <label>Valid on<input id="dpdate" type="date"></label>
+    <div class="btns"><button class="main" type="submit">Create day pass</button><button type="button" id="dpcancel">Cancel</button></div>
+  </form>
+</div></div>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <h3 id="mtitle">New QR code</h3>
   <p id="mtext"></p>
   <div class="qr" id="mqr"></div>
   <code id="mlink"></code>
-  <p>In the real app this link is emailed to the member automatically. They remove the old icon and add the pass to their home screen again.</p>
-  <div class="btns"><button class="main" id="mcopy" type="button">Copy link</button><button id="mclose" type="button">Close</button></div>
+  <p id="mnote">In the real app this link is emailed to the member automatically. They remove the old icon and add the pass to their home screen again.</p>
+  <div class="btns"><button class="main" id="mcopy" type="button">Copy link</button><a id="mprint" hidden target="_blank" style="display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;color:var(--ink);text-decoration:none">Print voucher</a><button id="mclose" type="button">Close</button></div>
 </div></div>
 <script src="../qrcode.js"></script>
 <script src="demo.js"></script>
@@ -134,6 +150,9 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     const bd = BotanicDemo.MEMBERS.filter(BotanicDemo.isBirthday);
     put('bdays', bd.length ? bd.map(m => `<li><span>${esc(m.member)}</span><span>${esc(m.type)}</span></li>`).join('') : '<li class="empty">Nobody</li>');
     $('dup').checked = s.dupBlock !== false;
+    const todayIso = BotanicDemo.isoDay(new Date());
+    const dps = (s.daypasses || []).slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 8);
+    put('daypasses', dps.length ? dps.map(p => { const st = p.used ? '<span class="st x">Used ' + time(p.used) + '</span>' : p.date < todayIso ? '<span class="st x">Expired</span>' : p.date === todayIso ? '<span class="st u">Valid today</span>' : '<span class="st f">' + esc(BotanicDemo.fmt(p.date + 'T12:00')) + '</span>'; return `<li><span>${esc(p.name)}<small>${esc(p.code)} · ${esc(p.partner)}</small></span>${st}</li>`; }).join('') : '<li class="empty">No day passes yet</li>');
     const term = $('msearch').value.trim().toLowerCase();
     const list = BotanicDemo.MEMBERS.filter(m => !term || m.member.toLowerCase().includes(term) || m.first.toLowerCase().includes(term) || BotanicDemo.currentCode(s, m).toLowerCase().includes(term));
     put('members', list.length ? list.map(m => `<li><span>${esc(m.member)}<small>${esc(BotanicDemo.currentCode(s, m))}</small></span><button data-new="${esc(m.code)}">New QR</button></li>`).join('') : '<li class="empty">No member found</li>');
@@ -141,6 +160,22 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 
   $('alerts').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { BotanicDemo.handle(b.dataset.id); render(); } });
   $('msearch').addEventListener('input', render);
+  $('dpnew').addEventListener('click', () => { $('dpname').value = ''; $('dpdate').value = BotanicDemo.isoDay(new Date()); $('dpmodal').hidden = false; $('dpname').focus(); });
+  $('dpcancel').addEventListener('click', () => { $('dpmodal').hidden = true; });
+  $('dpform').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = BotanicDemo.createDayPass({ name: $('dpname').value, partner: $('dppartner').value, date: $('dpdate').value });
+    $('dpmodal').hidden = true;
+    $('mtitle').textContent = 'Day pass created';
+    $('mtext').textContent = p.name + ' · ' + p.partner + ' · valid on ' + BotanicDemo.fmt(p.date + 'T12:00') + ' · ' + p.code;
+    const q = qrcode(0, 'M'); q.addData(p.code); q.make();
+    $('mqr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    $('mlink').textContent = p.link;
+    $('mnote').textContent = 'Send the link to the guest or print the voucher. The code works once, on the date above.';
+    $('mprint').href = 'voucher.html#' + p.link.split('#')[1]; $('mprint').hidden = false;
+    $('modal').hidden = false; $('mcopy').textContent = 'Copy link';
+    render();
+  });
   $('members').addEventListener('click', e => {
     const b = e.target.closest('button[data-new]'); if (!b) return;
     const r = BotanicDemo.newQR(b.dataset.new); if (!r) return;
@@ -148,13 +183,14 @@ aside li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
     const q = qrcode(0, 'M'); q.addData(r.code); q.make();
     $('mqr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
     $('mlink').textContent = r.link;
+    $('mtitle').textContent = 'New QR code'; $('mnote').textContent = 'In the real app this link is emailed to the member automatically. They remove the old icon and add the pass to their home screen again.'; $('mprint').hidden = true;
     $('modal').hidden = false; $('mcopy').textContent = 'Copy link'; $('mclose').focus();
     render();
   });
   $('mcopy').addEventListener('click', () => { navigator.clipboard.writeText($('mlink').textContent).then(() => { $('mcopy').textContent = 'Copied'; }).catch(() => {}); });
   $('mclose').addEventListener('click', () => { $('modal').hidden = true; });
   $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').hidden = true; $('dpmodal').hidden = true; } });
   $('dup').addEventListener('change', e => { BotanicDemo.setDup(e.target.checked); });
   $('reset').addEventListener('click', () => { BotanicDemo.reset(); render(); });
   window.addEventListener('storage', e => { if (e.key === BotanicDemo.KEY) render(); });

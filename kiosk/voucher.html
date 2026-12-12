@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Botanic day pass voucher</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gift voucher from a spa; calm and generous
+   IDEA: an A6 voucher in an envelope
+   PICTURE: deep green card, white QR panel, gold rule
+   COLOUR and TYPE: forest green, brass; Marcellus + Inter
+   LAYOUT: one centred A6 card, print button outside it */
+@page{size:A6;margin:0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#e9efe9;font:15px/1.5 Inter,system-ui,sans-serif;color:#13241c;display:grid;place-items:center;min-height:100vh;gap:16px;padding:20px}
+.v{width:105mm;height:148mm;background:linear-gradient(160deg,#25493a,#13241c 55%,#0d1914);color:#eef3ee;position:relative;padding:9mm 8mm;display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.v::before{content:"";position:absolute;inset:3mm;border:.4mm solid #c8ad7f;border-radius:3mm;pointer-events:none}
+.word{font-family:Marcellus,Georgia,serif;font-size:24pt;letter-spacing:.1em;line-height:1}
+.sub{font-size:8pt;color:#9fbfa8;margin-top:1.5mm}
+.tag{margin-top:6mm;font-family:Marcellus,Georgia,serif;font-size:11pt;letter-spacing:.18em;color:#e8d4aa}
+.name{font-family:Marcellus,Georgia,serif;font-size:15pt;margin-top:2mm}
+.qr{margin-top:5mm;background:#fff;border-radius:3mm;padding:3.5mm;width:52mm;box-shadow:0 0 0 .6mm #c8ad7f}
+.qr svg{width:45mm;height:45mm;display:block}
+.code{font-size:8pt;color:#4d6356;margin-top:1.5mm;letter-spacing:.06em}
+.valid{margin-top:5mm;font-size:9pt;color:#d6e2d8}
+.small{margin-top:auto;font-size:7.5pt;color:#9fbfa8;max-width:80mm}
+button{min-height:44px;border:0;border-radius:999px;background:#13241c;color:#fff;font:inherit;font-weight:600;padding:0 22px;cursor:pointer}
+@media print{body{background:none;padding:0;display:block;min-height:0}.noprint{display:none}.v{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="v">
+  <div class="word">BOTANIC</div>
+  <div class="sub">Sanctuary Antwerp</div>
+  <div class="tag">DAY PASS</div>
+  <div class="name" id="name">Guest</div>
+  <div class="qr"><div id="qr"></div><div class="code" id="code"></div></div>
+  <div class="valid" id="valid"></div>
+  <div class="small">Show this QR code at the entrance. Valid once, on the date above.</div>
+</div>
+<button class="noprint" id="print" type="button">Print voucher</button>
+<script src="../qrcode.js"></script>
+<script>
+{
+  const p = decodeURIComponent(location.hash.slice(1)).split('~');
+  const code = (p[0] || 'DAY-DEMO00').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  const name = (p[1] || 'Guest').slice(0, 40);
+  const date = p[3] || '';
+  document.getElementById('name').textContent = name;
+  document.getElementById('code').textContent = code;
+  document.getElementById('valid').textContent = date ? 'Valid on ' + new Date(date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const q = qrcode(0, 'M'); q.addData(code); q.make();
+  document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  document.querySelectorAll('#qr path').forEach(x => x.setAttribute('fill', '#13241c'));
+  document.getElementById('print').addEventListener('click', () => window.print());
+}
+</script>
+</body>
+</html>
