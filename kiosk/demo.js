@@ -105,7 +105,7 @@
       else if (visits in MILESTONES) { kind = 'milestone'; title = 'Bezoek nummer ' + visits + '!'; text = MILESTONES[visits] + ' Proficiat, ' + m.first + '.'; }
       else if (daysAway != null && daysAway >= RETURN_DAYS) { kind = 'return'; title = 'Fijn je terug te zien, ' + m.first; text = 'Elke start telt. Welkom terug.'; }
     }
-    return { ok: ev.ok, status: ev.status, member: m, visits, kind, title, text, isNew };
+    return { ok: ev.ok, status: ev.status, code: clean, member: m, visits, kind, title, text, isNew };
   };
 
   const handle = id => { const s = load(); const c = s.checkins.find(x => x.id === id); if (c) { c.handled = true; save(s); } };
