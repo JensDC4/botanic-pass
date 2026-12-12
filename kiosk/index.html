@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Botanic check-in (prototype)</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustige luxe van een spa; weinig woorden, veel lucht
+   IDEA: de inkomhal van een privéclub: één venster, één gebaar
+   PICTURE: de camera als zoeker met messing hoeken; daarna een volledig scherm in groen of terracotta
+   COLOUR and TYPE: woudgroen, salie, messing; Marcellus + Inter
+   LAYOUT: zoeker links, uitleg rechts; onder 760px gestapeld */
+:root{--g1:#13241c;--g2:#1d3a2c;--sage:#9fbfa8;--brass:#c8ad7f;--ink:#eef3ee;--red:#7a2e24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 80% 0%,var(--g2),var(--g1) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(20px,4vw,56px)}
+.view{position:relative;aspect-ratio:4/3;width:100%;max-height:calc(100vh - 2*clamp(20px,4vw,56px));border-radius:28px;overflow:hidden;background:#0c1712;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.view video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.corner{position:absolute;width:56px;height:56px;border:3px solid var(--brass)}
+.c1{top:22%;left:30%;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.c2{top:22%;right:30%;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.c3{bottom:22%;left:30%;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.c4{bottom:22%;right:30%;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.scanline{position:absolute;left:31%;right:31%;height:2px;background:linear-gradient(90deg,transparent,var(--brass),transparent);top:24%;animation:scan 2.4s ease-in-out infinite alternate}
+@keyframes scan{to{top:76%}}
+.camoff{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#0c1712}
+.camoff p{max-width:30ch;color:var(--sage);margin:12px auto 18px}
+.go{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--brass);color:var(--g1);font-weight:600;font-size:17px}
+.side .word{font-family:Marcellus,Georgia,serif;font-size:clamp(34px,4vw,52px);letter-spacing:.06em;line-height:1.05}
+.side .sub{color:var(--sage);margin-top:4px}
+.side h1{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(28px,3vw,40px);line-height:1.15;margin:clamp(28px,5vh,56px) 0 12px;text-wrap:balance}
+.side p.lead{color:#d6e2d8;max-width:34ch;margin:0}
+.manual{margin-top:clamp(24px,5vh,48px);display:flex;gap:8px;max-width:360px}
+.manual input::placeholder{text-transform:none;color:#7f9a88}
+.manual input{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(159,191,168,.35);background:rgba(0,0,0,.2);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;text-transform:uppercase}
+.manual button{min-height:44px;border-radius:12px;border:1px solid rgba(200,173,127,.5);background:transparent;color:var(--brass);padding:0 14px;font-weight:500}
+.foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:10px clamp(20px,4vw,56px);font-size:13px;color:var(--sage)}
+.foot a{color:var(--brass)}
+@media(max-width:760px){body{overflow:auto}.stage{grid-template-columns:1fr;height:auto;padding-bottom:70px}}
+</style>
+<main class="stage">
+  <div class="view" id="view">
+    <video id="video" playsinline muted></video>
+    <canvas id="grab" hidden></canvas>
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <span class="scanline" id="scanline" hidden></span>
+    <div class="camoff" id="camoff">
+      <div>
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.3" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <p id="camtext">Klik om de camera van deze computer te gebruiken als scanner.</p>
+        <button class="go" id="start">Camera starten</button>
+      </div>
+    </div>
+  </div>
+  <section class="side">
+    <div class="word">BOTANIC</div>
+    <div class="sub">Sanctuary Antwerp</div>
+    <h1>Welkom. Scan je Botanic Pass.</h1>
+    <p class="lead">Houd de QR-code op je telefoon voor de camera. Je check-in gebeurt automatisch.</p>
+    <form class="manual" id="manual" autocomplete="off">
+      <input id="code" placeholder="Of typ je code" aria-label="Code manueel ingeven" spellcheck="false">
+      <button type="submit">Check in</button>
+    </form>
+  </section>
+</main>
+<div class="foot"><span>Prototype met verzonnen voorbeeldleden</span><span><a href="kaarten.html" target="_blank">Demokaarten</a> · <a href="receptie.html" target="_blank">Receptiescherm</a> · <a href="#" id="fs">Volledig scherm</a></span></div>
+
+<style>
+.result{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:40px;opacity:0;pointer-events:none;transition:opacity .35s}
+.result.on{opacity:1;pointer-events:auto}
+.result.ok{background:radial-gradient(110% 90% at 50% 0%,#2c5a42,var(--g1) 70%)}
+.result.bad{background:radial-gradient(110% 90% at 50% 0%,#9a4332,#4a1c16 75%)}
+.result .icon{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:0 auto 26px;border:2px solid var(--brass)}
+.result.bad .icon{border-color:#f0c2b6}
+.result h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
+.result .msg{font-size:clamp(19px,2vw,24px);max-width:36ch;margin:0 auto;color:#e3ece5;text-wrap:balance}
+.visits{display:inline-flex;gap:10px;align-items:baseline;margin-top:34px;padding:10px 20px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(200,173,127,.4);font-size:15px;color:var(--sage)}
+.visits b{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:28px;color:var(--brass)}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--brass);width:0}
+.result.on .bar{animation:shrink linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+<div class="result" id="result" role="status" aria-live="assertive">
+  <div>
+    <div class="icon" id="ricon"></div>
+    <h2 id="rtitle"></h2>
+    <p class="msg" id="rtext"></p>
+    <div class="visits" id="rvisits"><b id="rcount"></b><span>bezoeken</span></div>
+  </div>
+  <div class="bar" id="bar"></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script src="jsQR.js"></script>
+<script src="demo.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const video = $('video'), grab = $('grab'), ctx = grab.getContext('2d', { willReadFrequently: true });
+  let stream = null, busy = false, lastCode = '', lastAt = 0, hideTimer = null, audio = null;
+
+  const OK_ICON = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const BAD_ICON = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#f0c2b6" stroke-width="1.8" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>';
+
+  const tone = ok => {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = ok ? [660, 880] : [330, 262];
+      notes.forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t = audio.currentTime + i * 0.14;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.4);
+      });
+    } catch (e) {}
+  };
+
+  const confetti = () => {
+    const c = $('confetti'), x = c.getContext('2d');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    c.width = innerWidth; c.height = innerHeight;
+    const cols = ['#c8ad7f', '#9fbfa8', '#eef3ee', '#4f8063'];
+    const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, r: 4 + Math.random() * 6, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2, a: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+    const t0 = performance.now();
+    const step = t => {
+      x.clearRect(0, 0, c.width, c.height);
+      for (const p of ps) { p.y += p.vy; p.x += p.vx; p.a += 0.08; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+      if (t - t0 < 5500) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const show = r => {
+    const el = $('result');
+    el.className = 'result on ' + (r.ok ? 'ok' : 'bad');
+    $('ricon').innerHTML = r.ok ? OK_ICON : BAD_ICON;
+    if (r.ok) {
+      $('rtitle').textContent = r.title;
+      $('rtext').textContent = r.text;
+      $('rvisits').hidden = false;
+      $('rcount').textContent = r.visits;
+    } else {
+      $('rtitle').textContent = 'Meld je even aan de receptie';
+      $('rtext').textContent = 'We helpen je daar meteen verder.';
+      $('rvisits').hidden = true;
+    }
+    const ms = r.ok ? 6000 : 6000;
+    const bar = $('bar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; bar.style.animationDuration = ms + 'ms';
+    tone(r.ok);
+    if (r.ok && ['birthday', 'milestone', 'first'].includes(r.kind)) confetti();
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { el.className = 'result'; busy = false; }, ms);
+  };
+
+  const handleCode = code => {
+    const now = Date.now();
+    if (busy) return;
+    if (code === lastCode && now - lastAt < 8000) return;
+    lastCode = code; lastAt = now; busy = true;
+    show(BotanicDemo.checkIn(code));
+  };
+
+  const loop = () => {
+    if (!stream) return;
+    if (!busy && video.readyState >= 2) {
+      const w = 480, h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+      grab.width = w; grab.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      const res = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+      if (res && res.data) {
+        const code = res.data.split('#').pop().split('~')[0].trim();
+        if (code) handleCode(code);
+      }
+    }
+    setTimeout(() => requestAnimationFrame(loop), 120);
+  };
+
+  const start = async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      video.srcObject = stream; await video.play();
+      $('camoff').hidden = true; $('scanline').hidden = false;
+      loop();
+    } catch (e) {
+      $('camtext').textContent = 'De camera kon niet starten. Geef de browser toegang tot de camera, of typ een code rechts.';
+    }
+  };
+
+  $('start').addEventListener('click', () => { tone(true); start(); });
+  $('manual').addEventListener('submit', e => { e.preventDefault(); const v = $('code').value.trim(); if (v) { lastCode = ''; handleCode(v.toUpperCase()); $('code').value = ''; } });
+  $('result').addEventListener('click', () => { clearTimeout(hideTimer); $('result').className = 'result'; busy = false; });
+  $('fs').addEventListener('click', e => { e.preventDefault(); const d = document.documentElement; (d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => {}); });
+}
+</script>
+</body>
+</html>
