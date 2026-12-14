@@ -58,6 +58,7 @@ button{font:inherit;cursor:pointer}
 .pass.founding .chip{background:linear-gradient(135deg,#e8d4aa,#c8ad7f 50%,#a88a58);color:#13241c}
 .pass.founding .fm{display:flex;position:relative;align-items:center;gap:10px;margin-top:-4px;margin-bottom:14px;color:#e8d4aa;font-family:Marcellus,Georgia,serif;font-size:15px;letter-spacing:.08em}
 .pass.founding .fm::before,.pass.founding .fm::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c8ad7f,transparent)}
+.pass.spa .qrbox{box-shadow:0 0 0 2px #a9d6ee}
 .pass.founding .qrbox{box-shadow:0 0 0 3px #c8ad7f;z-index:2}
 .pass.founding .leaves g:first-child{opacity:.85}
 .pass.founding .since{border-top-color:rgba(232,212,170,.5)}
@@ -196,8 +197,9 @@ input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--
     drawQR(code);
     const fm = $('in-fm').checked;
     document.querySelector('.pass').classList.toggle('founding', fm);
+    document.querySelector('.pass').classList.toggle('spa', type==='spa');
     const dd = dayDate ? new Date(dayDate + 'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'today';
-    $('kind').textContent = type==='day' ? 'Single use · valid ' + dd : (type==='spa' ? 'Botanic Spa' : 'Botanic Health Club') + (fm ? ' · Founding' : '');
+    $('kind').textContent = type==='day' ? 'Single use · valid ' + dd : (type==='spa' ? 'Botanic Health Spa' : 'Botanic Health Club') + (fm ? ' · Founding' : '');
     $('sincelabel').textContent = type==='day' ? 'Day pass' : 'Member';
     document.getElementById('addh').closest('section').hidden = type==='day';
     store.set('bp-name',name); store.set('bp-type',type); store.set('bp-code',code); store.set('bp-fm', fm?'1':'');
