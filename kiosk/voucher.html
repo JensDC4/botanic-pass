@@ -7,7 +7,7 @@
 <title>Botanic day pass voucher</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a gift voucher from a spa; calm and generous
    IDEA: an A6 voucher in an envelope
@@ -30,6 +30,18 @@ body{margin:0;background:#e9efe9;font:15px/1.5 Inter,system-ui,sans-serif;color:
 .valid{margin-top:5mm;font-size:9pt;color:#d6e2d8}
 .small{margin-top:auto;font-size:7.5pt;color:#9fbfa8;max-width:80mm}
 button{min-height:44px;border:0;border-radius:999px;background:#13241c;color:#fff;font:inherit;font-weight:600;padding:0 22px;cursor:pointer}
+/* OPUS day passes: OPUS house style */
+.v.opus{background:linear-gradient(170deg,#362524,#251413 62%);color:#e6dfd0}
+.v.opus::before{border:.3mm solid rgba(230,223,208,.35);border-radius:.6mm}
+.v.opus .word{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:30pt;letter-spacing:.2em;margin-right:-.2em}
+.v.opus .sub{font-size:6.5pt;letter-spacing:.32em;text-transform:uppercase;color:#c4bbac;margin-top:2.5mm}
+.v.opus .tag{font-family:Inter,sans-serif;font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:#e6dfd0;border:.25mm solid rgba(230,223,208,.5);padding:1.6mm 3mm 1.6mm 3.8mm;border-radius:.5mm}
+.v.opus .name{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:300;font-size:19pt}
+.v.opus .qr{background:#e6dfd0;border-radius:.5mm;box-shadow:0 0 0 .3mm rgba(230,223,208,.6),0 0 0 2mm #251413,0 0 0 2.3mm rgba(230,223,208,.4)}
+.v.opus .code{color:#5b4643;letter-spacing:.2em}
+.v.opus .valid,.v.opus .small{color:#c4bbac}
+.v.opus.opusspa .tag{color:#aabca6;border-color:rgba(170,188,166,.8)}
+.v.opus.opusspa .qr{box-shadow:0 0 0 .3mm rgba(170,188,166,.8),0 0 0 2mm #251413,0 0 0 2.6mm #aabca6}
 @media print{body{background:none;padding:0;display:block;min-height:0}.noprint{display:none}.v{box-shadow:none}}
 </style>
 </head>
@@ -51,12 +63,22 @@ button{min-height:44px;border:0;border-radius:999px;background:#13241c;color:#ff
   const code = (p[0] || 'DAY-DEMO00').toUpperCase().replace(/[^A-Z0-9-]/g, '');
   const name = (p[1] || 'Guest').slice(0, 40);
   const date = p[3] || '';
+  const opus = p[2]==='opusgym' || p[2]==='opusspa';
+  if (opus) {
+    const v = document.querySelector('.v'); v.classList.add('opus'); v.classList.toggle('opusspa', p[2]==='opusspa');
+    document.querySelector('.word').textContent = 'OPUS';
+    document.querySelector('.sub').textContent = 'The art of becoming';
+    document.querySelector('.tag').textContent = p[2]==='opusspa' ? 'Spa day pass' : 'Gym day pass';
+    document.querySelector('.small').textContent = 'Show this QR code at the entrance of Botanic Sanctuary Antwerp. Valid for one visit only.';
+    document.title = 'OPUS day pass';
+  }
   document.getElementById('name').textContent = name;
   document.getElementById('code').textContent = code;
-  document.getElementById('valid').textContent = date ? 'Valid on ' + new Date(date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  document.getElementById('valid').textContent = date ? 'Valid on ' + new Date(date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Valid on any day of your choice';
   const q = qrcode(0, 'M'); q.addData(code); q.make();
   document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-  document.querySelectorAll('#qr path').forEach(x => x.setAttribute('fill', '#13241c'));
+  document.querySelectorAll('#qr path').forEach(x => x.setAttribute('fill', opus ? '#251413' : '#13241c'));
+  if (opus) document.querySelectorAll('#qr rect').forEach(x => x.setAttribute('fill', '#e6dfd0'));
   document.getElementById('print').addEventListener('click', () => window.print());
 }
 </script>
