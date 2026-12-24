@@ -1,6 +1,10 @@
 # Botanic Pass
 
-Persoonlijke QR-ledenpas voor Botanic (testversie op pass.dc-coaching.be).
+Persoonlijke QR-ledenpas voor Botanic.
+
+- Test: https://pass.dc-coaching.be (deze repo)
+- Live: https://pass.botanicantwerp.com (repo in de Botanic-organisatie op GitHub; zelfde bestanden, enkel CNAME verschilt)
+- Publiceren naar beide: `deploy/publish.sh`
 
 - Link per lid: `https://pass.dc-coaching.be/#CODE~Voornaam~bhc` (of `~spa`)
 - Testmodus: open de pagina zonder code, of met `?test`

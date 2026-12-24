@@ -212,7 +212,7 @@ button{font:inherit;cursor:pointer}
       loop();
     } catch (e) {
       const n = (e && e.name) || '';
-      const why = !window.isSecureContext ? 'This page was not opened over https. Open https://pass.dc-coaching.be/kiosk/' :
+      const why = !window.isSecureContext ? 'This page was not opened over https. Open https://' + location.host + '/kiosk/' :
         !navigator.mediaDevices ? 'This browser or window does not allow the camera. Open the page in Chrome or Safari.' :
         n === 'NotAllowedError' ? 'Camera access was denied. Click the camera or lock icon in the address bar and choose Allow, and check System Settings > Privacy & Security > Camera.' :
         n === 'NotFoundError' ? 'No camera was found on this computer.' :

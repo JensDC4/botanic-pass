@@ -117,7 +117,7 @@
     s.codes[m.code] = fresh;
     s.retired[old] = { id: m.code, name: m.member, ts: Date.now() };
     save(s);
-    return { member: m, old, code: fresh, link: 'https://pass.dc-coaching.be/#' + [fresh, m.first, m.type === 'Spa' ? 'spa' : 'bhc'].concat(m.founding ? ['f'] : []).join('~') };
+    return { member: m, old, code: fresh, link: location.origin + '/#' + [fresh, m.first, m.type === 'Spa' ? 'spa' : 'bhc'].concat(m.founding ? ['f'] : []).join('~') };
   };
   const time = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
@@ -157,7 +157,7 @@
     return { ok: ev.ok, status: ev.status, code: clean, founding: !!(m && m.founding), member: m, visits, kind, title, text };
   };
 
-  const dayLink = p => 'https://pass.dc-coaching.be/#' + [p.code, encodeURIComponent(p.name || 'Guest'), 'day', p.date].join('~');
+  const dayLink = p => location.origin + '/#' + [p.code, encodeURIComponent(p.name || 'Guest'), 'day', p.date].join('~');
   const createDayPass = ({ name, partner, date }) => {
     const s = load(); s.daypasses = s.daypasses || [];
     const p = { code: randomCode('DAY'), name: (name || '').trim() || 'Guest', partner: partner || 'OPUS House', date: date || isoDay(new Date()), created: Date.now(), used: null };
