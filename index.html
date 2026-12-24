@@ -39,6 +39,7 @@ button{font:inherit;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .leaves{position:absolute;right:-40px;top:-30px;width:230px;height:230px;opacity:.9;pointer-events:none}
 .brand{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.logo{display:block;height:47px;width:auto}
 .word{font-family:Marcellus,Georgia,serif;font-size:30px;line-height:1.05;letter-spacing:.06em}
 .sub{font-size:13px;color:var(--sage);margin-top:4px}
 .chip{flex:none;font-size:13px;font-weight:600;color:var(--card);background:var(--brass);border-radius:999px;padding:5px 12px}
@@ -65,6 +66,8 @@ button{font:inherit;cursor:pointer}
 .pass.founding .since{border-top-color:rgba(232,212,170,.5)}
 /* OPUS day passes: OPUS house style (oxblood ground, warm cream, sage accent, Cormorant + spaced Inter caps, near-square corners) */
 .brand-opus{display:none}
+.opus-venue{display:none}
+.pass.opus .opus-venue{display:block;position:relative;height:29px;width:auto;margin:16px auto 0;opacity:.92}
 .pass.opus{background:linear-gradient(170deg,#362524,#251413 62%);color:#e6dfd0;border-radius:6px;box-shadow:0 18px 40px -18px rgba(37,20,19,.7)}
 .pass.opus::before{content:"";position:absolute;inset:9px;border:1px solid rgba(230,223,208,.22);border-radius:2px;pointer-events:none}
 .pass.opus .leaves,.pass.opus .brand-botanic,.pass.opus .fm{display:none}
@@ -102,7 +105,7 @@ button{font:inherit;cursor:pointer}
     <span class="opus-chip" id="opuschip">Gym day pass</span>
   </div>
   <div class="brand brand-botanic">
-    <div><div class="word">BOTANIC</div><div class="sub">Sanctuary Antwerp</div></div>
+    <img class="logo" src="logo-botanic-light.svg" alt="Botanic Sanctuary Antwerp" width="155" height="47">
     <span class="chip" id="type">Health Club</span>
   </div>
   <h1 class="hello" id="hello">Welcome</h1>
@@ -111,6 +114,7 @@ button{font:inherit;cursor:pointer}
     <div id="qr" role="img" aria-label="QR code for check-in"></div>
     <div class="code" id="code">—</div>
   </div>
+  <img class="opus-venue" src="logo-botanic-opus.svg" alt="Botanic Sanctuary Antwerp" width="96" height="29">
   <div class="how">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8ad7f" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>
     Hold your screen up to the scanner at the entrance.

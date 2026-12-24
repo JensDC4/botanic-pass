@@ -42,13 +42,16 @@ button{min-height:44px;border:0;border-radius:999px;background:#13241c;color:#ff
 .v.opus .valid,.v.opus .small{color:#c4bbac}
 .v.opus.opusspa .tag{color:#aabca6;border-color:rgba(170,188,166,.8)}
 .v.opus.opusspa .qr{box-shadow:0 0 0 .3mm rgba(170,188,166,.8),0 0 0 2mm #251413,0 0 0 2.6mm #aabca6}
+.vlogo{display:block;height:15mm;width:auto}
+.v.opus .vlogo{order:9;height:7mm;margin-top:3mm}
 @media print{body{background:none;padding:0;display:block;min-height:0}.noprint{display:none}.v{box-shadow:none}}
 </style>
 </head>
 <body>
 <div class="v">
-  <div class="word">BOTANIC</div>
-  <div class="sub">Sanctuary Antwerp</div>
+  <img class="vlogo" src="../logo-botanic-light.svg" alt="Botanic Sanctuary Antwerp">
+  <div class="word" hidden>OPUS</div>
+  <div class="sub" hidden>The art of becoming</div>
   <div class="tag">DAY PASS</div>
   <div class="name" id="name">Guest</div>
   <div class="qr"><div id="qr"></div><div class="code" id="code"></div></div>
@@ -66,8 +69,9 @@ button{min-height:44px;border:0;border-radius:999px;background:#13241c;color:#ff
   const opus = p[2]==='opusgym' || p[2]==='opusspa';
   if (opus) {
     const v = document.querySelector('.v'); v.classList.add('opus'); v.classList.toggle('opusspa', p[2]==='opusspa');
-    document.querySelector('.word').textContent = 'OPUS';
-    document.querySelector('.sub').textContent = 'The art of becoming';
+    document.querySelector('.word').hidden = false; document.querySelector('.sub').hidden = false;
+    document.querySelector('.vlogo').src = '../logo-botanic-opus.svg';
+    if (!p[1]) document.getElementById('name').textContent = 'Welcome';
     document.querySelector('.tag').textContent = p[2]==='opusspa' ? 'Spa day pass' : 'Gym day pass';
     document.querySelector('.small').textContent = 'Show this QR code at the entrance of Botanic Sanctuary Antwerp. Valid for one visit only.';
     document.title = 'OPUS day pass';
